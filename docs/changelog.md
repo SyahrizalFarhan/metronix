@@ -1,8 +1,17 @@
 # Changelog
 
+File ini digunakan untuk mencatat perubahan dan perkembangan penting pada project **Metronix**.
+
+---
+
 ## v0.1
 
-- Initial Project
-- Laravel 13
-- Breeze
-- Debugbar
+Laravel Installed
+
+Breeze Installed
+
+Debugbar Installed
+
+Pulse Installed
+
+Permission Installed

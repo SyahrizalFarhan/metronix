@@ -5,4 +5,6 @@
 - Laravel
 - Breeze
 - Debugbar
+- Pulse
 - Authentication
+- Permission
