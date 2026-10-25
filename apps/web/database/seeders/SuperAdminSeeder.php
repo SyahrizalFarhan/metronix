@@ -23,7 +23,7 @@ class SuperAdminSeeder extends Seeder
         $role = Role::firstOrCreate(['name' => 'superadmin', 'guard_name' => 'web']);
 
         $user = User::updateOrCreate(
-            ['email' => 'superadmin@metronik.com'],
+            ['email' => 'superadmin@metronix.com'],
             [
                 'name' => 'Super Admin',
                 'password' => Hash::make('superadmin123'),

@@ -1,3 +1,13 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import './layout/sidebar.css';
+@import './layout/navigation.css';
+
+[x-cloak] {
+  display: none !important;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+

@@ -1,0 +1,103 @@
+/* =====================================================================
+   Navigation Metronik (navbar atas). Hanya navbar atas; tidak menyentuh gaya .sidebar-*.
+   Warna memakai variabel Bootstrap 5.3 (--bs-*), jadi otomatis mengikuti
+   data-bs-theme="light|dark" dan palet proyek Anda.
+   ===================================================================== */
+
+[x-cloak] { display: none !important; }
+
+.topbar{
+  position:sticky; top:0; z-index:20;
+  height:64px; display:flex; align-items:center; gap:8px; padding:0 32px;
+  background:var(--bs-body-bg); border-bottom:1px solid var(--bs-border-color);
+  font-size:13px;
+}
+.topbar-spacer{ flex:1 }
+.topbar-links{ display:flex; gap:24px; align-self:stretch }
+
+.topbar-btn{
+  position:relative; width:36px; height:36px; padding:0; border:0; border-radius:8px;
+  background:transparent; color:var(--bs-body-color); opacity:.85;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.topbar-btn:hover{ background:var(--bs-secondary-bg); opacity:1 }
+.topbar-burger{ display:none }
+
+.topbar-search{
+  flex:1; max-width:460px; height:36px; margin:0; padding:0 12px;
+  display:flex; align-items:center; gap:8px; border-radius:8px;
+  background:var(--bs-secondary-bg); color:var(--bs-secondary-color);
+}
+.topbar-search input{
+  flex:1; min-width:0; border:0; outline:0; background:transparent;
+  font:inherit; font-size:13px; color:var(--bs-body-color);
+}
+.topbar-kbd{
+  font-size:12px; line-height:16px; padding:0 6px; border-radius:6px;
+  border:1px solid var(--bs-border-color); background:var(--bs-body-bg);
+}
+
+.topbar-clock{
+  display:flex; align-items:center; gap:8px; padding:0 8px;
+  color:var(--bs-secondary-color); font-variant-numeric:tabular-nums;
+}
+.topbar-clock strong{ color:var(--bs-body-color); font-weight:600 }
+
+.topbar-toggle{ display:flex; gap:4px; padding:2px; border-radius:8px; background:var(--bs-secondary-bg) }
+.topbar-toggle .topbar-btn{ width:32px; height:32px }
+.topbar-toggle .topbar-btn[aria-pressed="true"]{
+  background:var(--bs-body-bg); box-shadow:0 1px 2px rgba(0,0,0,.12); opacity:1;
+}
+
+.topbar-dot{
+  position:absolute; top:0; right:0; min-width:16px; height:16px; border-radius:999px;
+  background:var(--bs-danger); color:#fff; font-size:12px; font-weight:600; line-height:16px; text-align:center;
+}
+
+/* Dropdown */
+.topbar-dd-wrap{ position:relative }
+.topbar-profile{ margin-left:8px; padding-left:16px; border-left:1px solid var(--bs-border-color) }
+.topbar-profile-btn{
+  display:flex; align-items:center; gap:8px; padding:4px; border:0; border-radius:8px;
+  background:transparent; color:var(--bs-body-color); font:inherit; text-align:left; cursor:pointer;
+}
+.topbar-profile-btn:hover{ background:var(--bs-secondary-bg) }
+.topbar-avatar{
+  width:32px; height:32px; flex:none; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:color-mix(in srgb, var(--bs-primary) 15%, transparent);
+  color:var(--bs-primary); font-size:12px; font-weight:600;
+}
+
+.topbar-dd{
+  position:absolute; top:44px; right:0; z-index:30; width:340px; padding:8px;
+  background:var(--bs-body-bg); border:1px solid var(--bs-border-color);
+  border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.18);
+}
+.topbar-dd--sm{ width:240px }
+.topbar-dd-head{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 12px 12px; margin-bottom:8px; border-bottom:1px solid var(--bs-border-color);
+}
+.topbar-dd-item{
+  display:flex; align-items:center; gap:12px; width:100%; padding:8px 12px;
+  border:0; border-radius:8px; background:transparent; color:var(--bs-body-color);
+  font:inherit; text-align:left; text-decoration:none;
+}
+.topbar-dd-item:hover{ background:var(--bs-secondary-bg); color:var(--bs-body-color) }
+.topbar-dd-item--btn{ cursor:pointer }
+.topbar-dd-icon{
+  width:32px; height:32px; flex:none; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+}
+.topbar-dd-icon--danger{ background:var(--bs-danger-bg-subtle); color:var(--bs-danger-text-emphasis) }
+
+/* Mobile */
+@media (max-width:820px){
+  .topbar{ padding:0 16px }
+  .topbar-burger{ display:flex }
+  .topbar-btn{ min-width:44px; min-height:44px }
+  .topbar-hide-sm{ display:none !important }
+  .topbar-dd-wrap{ position:static }
+  .topbar-dd, .topbar-dd--sm{ position:fixed; top:72px; left:16px; right:16px; width:auto }
+}

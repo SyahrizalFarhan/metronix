@@ -15,3 +15,20 @@ Debugbar Installed
 Pulse Installed
 
 Permission Installed
+
+Feather Installed
+
+Bootstrap Installed
+
+Popover Installed
+
+
+## v1.0
+
+Add show and hide password in menu login
+
+Sidebar using Alpine Js Installed
+
+Media Library Installed
+
+Navbar using Alpine Js Installed

@@ -25,4 +25,17 @@ Lihat folder `docs/`.
 
 # Roadmap
 
+## v0.1
+
+- Laravel
+- Breeze
+- Debugbar
+- Pulse
 - Authentication
+- Permission
+- Feather Icon
+- Bootstrap
+- Popover
+
+
+##  v1.0

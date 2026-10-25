@@ -1,0 +1,395 @@
+/* ==========================================================================
+   Sidebar — disalin dari prototipe Metronik (class .side, .nav, .sub, .grp, .bd)
+   ========================================================================== */
+
+:root {
+  --sidebar-w: 256px;
+  --sidebar-w-collapsed: 72px;
+}
+
+.sidebar {
+  /* Token warna (terang) */
+  --sb-bg: #ffffff;
+  --sb-s2: #f4f4f5;
+  --sb-line: #e5e7eb;
+  --sb-tx: #09090b;
+  --sb-t2: #3f3f46;
+  --sb-mu: #5b6270;
+  --sb-pr: #2563eb;
+  --sb-nav: #09090b;   /* latar item aktif */
+  --sb-bad: #dc2626;
+
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 1040;
+  padding: 0 12px 16px;
+  background: var(--sb-bg);
+  color: var(--sb-tx);
+  border-right: 1px solid var(--sb-line);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  -webkit-text-size-adjust: 100%;
+  transition: width 0.15s, transform 0.2s;
+}
+
+.sidebar *,
+.sidebar *::before,
+.sidebar *::after {
+  box-sizing: border-box;
+}
+
+/* Token warna (gelap): item aktif memakai biru primary */
+:root[data-mode='dark'] .sidebar,
+:root[data-bs-theme='dark'] .sidebar,
+:root[data-theme='dark'] .sidebar {
+  --sb-bg: #131318;
+  --sb-s2: #1e1e26;
+  --sb-line: #2a2a33;
+  --sb-tx: #fafafa;
+  --sb-t2: #d4d4d8;
+  --sb-mu: #a1a1aa;
+  --sb-nav: #2563eb;
+}
+
+.sidebar :focus-visible {
+  outline: 2px solid var(--sb-pr);
+  outline-offset: 2px;
+}
+
+/* Ikon Feather: 16px, stroke 2, bulat */
+.sidebar .feather {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-list,
+.sidebar-submenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Logo row: tinggi 64, margin 0 -12 8, padding 0 16 0 24, border-bawah
+   -------------------------------------------------------------------------- */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  margin: 0 -12px 8px;
+  padding: 0 16px 0 24px;
+  border-bottom: 1px solid var(--sb-line);
+}
+
+.sidebar-brand,
+.sidebar-brand:hover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--sb-pr);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sidebar-brand-text {
+  white-space: nowrap;
+}
+
+/* Judul: 14/20, 600 */
+.sidebar .sidebar-brand-name {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--sb-tx);
+}
+
+/* Caption: 12/16, muted */
+.sidebar .sidebar-brand-sub {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--sb-mu);
+}
+
+/* Icon button 36×36, radius 8 */
+.sidebar-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sb-t2);
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  background: var(--sb-s2);
+}
+
+/* --------------------------------------------------------------------------
+   Label grup: padding 24 12 8, 12/16, 600, uppercase, ls .06em
+   -------------------------------------------------------------------------- */
+.sidebar .sidebar-heading {
+  padding: 24px 12px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sb-mu);
+}
+
+/* --------------------------------------------------------------------------
+   Item menu: tinggi 40, padding 0 12, radius 8, 13px/500
+   -------------------------------------------------------------------------- */
+.sidebar .sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--sb-t2);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.sidebar .sidebar-link:hover {
+  background: var(--sb-s2);
+}
+
+.sidebar-link-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sidebar-link-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-label {
+  white-space: nowrap;
+}
+
+/* Induk grup yang berisi halaman aktif */
+.sidebar .sidebar-link.is-parent-active {
+  color: var(--sb-tx);
+  font-weight: 600;
+}
+
+/* Halaman aktif (item dan sub-item) */
+.sidebar .sidebar-link[aria-current='page'],
+.sidebar .sidebar-link[aria-current='page']:hover,
+.sidebar .sidebar-sublink[aria-current='page'],
+.sidebar .sidebar-sublink[aria-current='page']:hover {
+  background: var(--sb-nav);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Badge: 12px, 600, min-width 20, padding 0 6, tinggi 20
+   -------------------------------------------------------------------------- */
+.sidebar .sidebar-badge {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sb-s2);
+  color: var(--sb-t2);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sidebar .sidebar-badge--danger {
+  background: var(--sb-bad);
+  color: #fff;
+}
+
+/* Chevron 14px, muted, tidak berputar */
+.sidebar-chevron {
+  display: flex;
+  color: var(--sb-mu);
+}
+
+.sidebar .sidebar-chevron .feather {
+  width: 14px;
+  height: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Sub-item: tinggi 36, margin-kiri 24, border-kiri 1px, 13px muted
+   -------------------------------------------------------------------------- */
+.sidebar .sidebar-sublink {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-left: 24px;
+  padding: 0 12px;
+  border-left: 1px solid var(--sb-line);
+  border-radius: 0 8px 8px 0;
+  color: var(--sb-mu);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.sidebar .sidebar-sublink:hover {
+  background: var(--sb-s2);
+  color: var(--sb-tx);
+}
+
+.sidebar .sidebar-sublink[aria-current='page'] {
+  border-left-color: transparent;
+  border-radius: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Backdrop & tombol buka drawer
+   -------------------------------------------------------------------------- */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1039;
+}
+
+.sidebar-open-btn {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Desktop (> 820px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 821px) {
+  .sidebar-backdrop {
+    display: none !important;
+  }
+
+  .app-main {
+    margin-left: var(--sidebar-w);
+    transition: margin-left 0.15s;
+  }
+
+  .app-shell:has(.sidebar.is-collapsed) .app-main {
+    margin-left: var(--sidebar-w-collapsed);
+  }
+
+  /* ---- Collapsed (72px) ---- */
+  .sidebar.is-collapsed {
+    width: var(--sidebar-w-collapsed);
+  }
+
+  .sidebar.is-collapsed .sidebar-brand-text,
+  .sidebar.is-collapsed .sidebar-label,
+  .sidebar.is-collapsed .sidebar-badge,
+  .sidebar.is-collapsed .sidebar-submenu {
+    display: none !important;
+  }
+
+  /* Logo M dan tombol toggle disusun vertikal */
+  .sidebar.is-collapsed .sidebar-header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: auto;
+    min-height: 64px;
+    padding: 12px 0;
+  }
+
+  /* Heading → garis pemisah */
+  .sidebar.is-collapsed .sidebar-heading {
+    height: 1px;
+    margin: 12px 8px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--sb-line);
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .sidebar.is-collapsed .sidebar-link {
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+  }
+
+  /* Chevron di samping ikon: ke kanan saat tertutup, ke bawah saat terbuka */
+  .sidebar.is-collapsed .sidebar-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .sidebar.is-collapsed .sidebar-chevron.is-open {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile (<= 820px): drawer
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  .sidebar {
+    padding-top: env(safe-area-inset-top, 0px);
+    transform: translateX(-100%);
+  }
+
+  .sidebar.is-open {
+    transform: none;
+  }
+
+  .sidebar-open-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar *,
+  .app-main {
+    transition: none !important;
+  }
+}
