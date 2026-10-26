@@ -1,0 +1,168 @@
+/* =====================================================================
+   Tema: mode terang/gelap memakai bawaan Bootstrap 5.3 (data-bs-theme).
+   File ini hanya menambah WARNA AKSEN (palet) di atasnya, plus gaya halaman Tampilan.
+
+   Tambah palet baru = tambah satu baris [data-palette="..."] di bawah
+   + satu entri di daftar pada halaman Tampilan.
+     --mtk-rgb  : warna utama (R, G, B)
+     --mtk-deep : warna gelap pekat (menu aktif mode terang, progress bar)
+     --mtk-bg   : latar halaman mode terang (juga dipakai miniatur palet)
+   Pakai di sidebar : background: var(--mtk-nav)      Pakai di grafik : var(--mtk-chart)
+   ===================================================================== */
+
+/* 1. Palet */
+:root, [data-palette="biru"] { --mtk-rgb: 37, 99, 235;  --mtk-deep: #09090B; --mtk-bg: #F9FAFB; }  /* #2563EB */
+[data-palette="tosca"]       { --mtk-rgb: 15, 118, 110; --mtk-deep: #042F2E; --mtk-bg: #F4F9F8; }  /* #0F766E */
+[data-palette="ungu"]        { --mtk-rgb: 124, 58, 237; --mtk-deep: #2E1065; --mtk-bg: #F8F7FC; }  /* #7C3AED */
+[data-palette="oranye"]      { --mtk-rgb: 194, 65, 12;  --mtk-deep: #431407; --mtk-bg: #FAF8F5; }  /* #C2410C */
+
+/* 2. Turunan (otomatis menyesuaikan mode terang/gelap) */
+:root, [data-palette] {
+  --mtk-primary:    rgb(var(--mtk-rgb));
+  --mtk-ptint:      color-mix(in srgb, var(--mtk-primary) 15%, var(--bs-body-bg));
+  --mtk-tint-light: color-mix(in srgb, var(--mtk-primary) 15%, #fff);
+  --mtk-ptext:      color-mix(in srgb, var(--mtk-primary) 70%, #000);
+  --mtk-chart:      var(--mtk-primary);
+  --mtk-nav:        var(--mtk-deep);
+  --mtk-bar:        var(--mtk-deep);
+}
+:root[data-bs-theme="dark"], [data-bs-theme="dark"] [data-palette] {
+  --mtk-ptext: color-mix(in srgb, var(--mtk-primary) 50%, #fff);
+  --mtk-chart: color-mix(in srgb, var(--mtk-primary) 60%, #fff);
+  --mtk-nav:   var(--mtk-primary);
+  --mtk-bar:   #F4F4F5;
+}
+/* Warna palet yang sedang aktif; tetap sama di dalam kartu pilihan palet */
+:root { --mtk-active: var(--mtk-primary); }
+
+/* Netral: permukaan, teks, garis (disamakan dengan sidebar) dan latar halaman bernuansa palet */
+:root, :root[data-bs-theme="light"] {
+  --bs-body-color:#09090B; --bs-body-bg:#FFFFFF; --bs-secondary-bg:#F4F4F5; --bs-tertiary-bg:#F4F4F5;
+  --bs-border-color:#E5E7EB; --bs-secondary-color:#5B6270;
+}
+:root[data-bs-theme="dark"] {
+  --bs-body-color:#FAFAFA; --bs-body-bg:#131318; --bs-secondary-bg:#1E1E26; --bs-tertiary-bg:#1E1E26;
+  --bs-border-color:#2A2A33; --bs-secondary-color:#A1A1AA; --mtk-bg:#0A0A0D;
+}
+body { background-color: var(--mtk-bg); }
+
+/* Status (aman / segera ganti / perlu ganti) */
+:root { --mtk-ok-text:#15803D; --mtk-ok-tint:#DCFCE7; --mtk-warn-text:#92400E; --mtk-warn-tint:#FEF3C7; --mtk-bad-text:#B91C1C; --mtk-bad-tint:#FEE2E2; }
+:root[data-bs-theme="dark"] { --mtk-ok-text:#4ADE80; --mtk-ok-tint:#0F2E1D; --mtk-warn-text:#FCD34D; --mtk-warn-tint:#3A2A0A; --mtk-bad-text:#FCA5A5; --mtk-bad-tint:#3B1517; }
+
+/* 3. Hubungkan ke Bootstrap */
+:root {
+  --bs-primary: var(--mtk-primary);
+  --bs-primary-rgb: var(--mtk-rgb);
+  --bs-primary-text-emphasis: var(--mtk-ptext);
+  --bs-primary-bg-subtle: var(--mtk-ptint);
+}
+.btn-primary {
+  --bs-btn-bg: var(--mtk-primary); --bs-btn-border-color: var(--mtk-primary);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--mtk-primary) 88%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--mtk-primary) 88%, #000);
+  --bs-btn-active-bg: color-mix(in srgb, var(--mtk-primary) 80%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--mtk-primary) 80%, #000);
+  --bs-btn-disabled-bg: var(--mtk-primary); --bs-btn-disabled-border-color: var(--mtk-primary);
+  --bs-btn-focus-shadow-rgb: var(--mtk-rgb);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--mtk-ptext); --bs-btn-border-color: var(--mtk-primary);
+  --bs-btn-hover-bg: var(--mtk-primary); --bs-btn-hover-border-color: var(--mtk-primary);
+  --bs-btn-active-bg: var(--mtk-primary); --bs-btn-active-border-color: var(--mtk-primary);
+  --bs-btn-focus-shadow-rgb: var(--mtk-rgb);
+}
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--mtk-primary); box-shadow: 0 0 0 .25rem rgba(var(--mtk-rgb), .25);
+}
+.form-check-input:checked { background-color: var(--mtk-primary); border-color: var(--mtk-primary); }
+
+/* 4. Halaman Tampilan (semua di dalam .theme-page, tidak memengaruhi halaman lain) */
+.theme-page { max-width: 960px; display: flex; flex-direction: column; gap: 24px; font-size: 13px; line-height: 20px; }
+.theme-page .t-xs { font-size: 12px; line-height: 16px; }
+.theme-page .t-md { font-size: 14px; line-height: 20px; }
+
+.theme-pghead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.theme-title { margin: 4px 0 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+
+.theme-page .card { padding: 24px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: border-color .15s; }
+.theme-page .card:hover { border-color: color-mix(in srgb, var(--bs-border-color), var(--bs-body-color) 12%); }
+.theme-page .card .card { padding: 16px; box-shadow: none; }
+:root[data-bs-theme="dark"] .theme-page .card { box-shadow: none; }
+
+.theme-head { margin-bottom: 16px; }
+.theme-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+
+.theme-page .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.theme-page .btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color); --bs-btn-bg: var(--bs-body-bg); --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-body-color); --bs-btn-hover-bg: var(--bs-secondary-bg); --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-color: var(--bs-body-color); --bs-btn-active-bg: var(--bs-secondary-bg); --bs-btn-active-border-color: var(--bs-border-color);
+}
+
+/* Kartu pilihan */
+.theme-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.theme-grid--mode { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.theme-option {
+  position: relative; display: flex; margin: 0; cursor: pointer; background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color); border-radius: 12px; transition: border-color .15s, box-shadow .15s;
+}
+.theme-option:hover { border-color: color-mix(in srgb, var(--bs-border-color), var(--bs-body-color) 12%); }
+.theme-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.theme-option.is-selected { border-color: var(--mtk-active); box-shadow: 0 0 0 1px var(--mtk-active); }
+.theme-option:focus-within { outline: 2px solid var(--mtk-active); outline-offset: 2px; }
+.theme-option--pal { flex-direction: column; gap: 12px; padding: 12px; }
+.theme-option--mode { align-items: center; gap: 12px; padding: 16px; }
+
+.theme-check {
+  position: absolute; top: 20px; right: 20px; width: 20px; height: 20px; border-radius: 50%; display: none;
+  align-items: center; justify-content: center; background: var(--mtk-active); color: #fff;
+}
+.theme-check svg { width: 14px; height: 14px; }
+.theme-option.is-selected .theme-check { display: flex; }
+
+.theme-optx { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 4px; }
+
+/* Miniatur palet: selalu bergaya terang (seperti prototipe), warna dibaca dari data-palette kartunya */
+.theme-thumb { display: flex; height: 84px; overflow: hidden; border: 1px solid #E5E7EB; border-radius: 8px; background: #fff; }
+.theme-thumb-side { width: 28%; padding: 8px 6px; display: flex; flex-direction: column; gap: 6px; background: #fff; border-right: 1px solid #E5E7EB; }
+.theme-thumb-side i { display: block; height: 6px; border-radius: 3px; background: #E5E7EB; }
+.theme-thumb-side i:first-child { background: var(--mtk-deep); }
+.theme-thumb-main { flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--mtk-bg); }
+.theme-thumb-tags { display: flex; gap: 6px; }
+.theme-thumb-tags b { display: block; flex: 1; height: 16px; border-radius: 4px; background: #E5E7EB; }
+.theme-thumb-tags b:first-child { background: var(--mtk-tint-light); }
+.theme-thumb-main svg { color: var(--mtk-primary); }
+
+.theme-sw { display: flex; }
+.theme-sw i { width: 16px; height: 16px; margin-left: -4px; border-radius: 50%; border: 2px solid var(--bs-body-bg); }
+.theme-sw i:first-child { margin-left: 0; }
+.theme-sw i:nth-child(1) { background: var(--mtk-primary); }
+.theme-sw i:nth-child(2) { background: var(--mtk-tint-light); border: 1px solid #D4D4D8; }
+.theme-sw i:nth-child(3) { background: var(--mtk-deep); }
+
+.theme-mi {
+  width: 36px; height: 36px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  background: var(--bs-secondary-bg); color: var(--bs-body-color);
+}
+.theme-mi svg { width: 18px; height: 18px; }
+.theme-option.is-selected .theme-mi { background: var(--mtk-ptint); color: var(--mtk-ptext); }
+
+/* Pratinjau */
+.theme-pv { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.theme-tile { width: 32px; height: 32px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--mtk-ptint); color: var(--mtk-ptext); }
+.theme-amount { margin: 12px 0 4px; font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.theme-bar { height: 4px; overflow: hidden; border-radius: 999px; background: var(--bs-border-color); }
+.theme-bar > div { height: 100%; border-radius: 999px; background: var(--mtk-bar); }
+.theme-tag { display: inline-block; padding: 0 8px; border-radius: 6px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+.theme-tag--ok   { background: var(--mtk-ok-tint);   color: var(--mtk-ok-text); }
+.theme-tag--warn { background: var(--mtk-warn-tint); color: var(--mtk-warn-text); }
+.theme-tag--bad  { background: var(--mtk-bad-tint);  color: var(--mtk-bad-text); }
+.theme-tag--pri  { background: var(--mtk-ptint);     color: var(--mtk-ptext); }
+
+.theme-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1080; max-width: calc(100vw - 32px);
+  padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  background: var(--bs-body-color); color: var(--bs-body-bg);
+}

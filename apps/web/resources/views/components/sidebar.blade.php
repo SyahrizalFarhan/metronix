@@ -1,10 +1,17 @@
+{{--
+    Sidebar Metronik. Menu aktif ditentukan otomatis dari route yang sedang dibuka.
+    - Tautan biasa  : aria-current="page" jika route cocok.
+    - Menu induk    : submenu terbuka otomatis dan induk diberi kelas is-parent-active jika salah satu anak aktif.
+    - href="#"      : route modul belum dibuat. Ganti dengan route(...) pada komentarnya setelah route ada
+                      (pola routeIs() aman dipakai walau route-nya belum ada).
+--}}
 <aside class="sidebar"
        :class="{ 'is-collapsed': collapsed, 'is-open': mobileOpen }"
        aria-label="Navigasi utama">
 
     {{-- Logo row --}}
     <div class="sidebar-header">
-        <a href="#" class="sidebar-brand">{{-- route('dashboard') --}}
+        <a href="{{ route('dashboard') }}" class="sidebar-brand">
             <span class="sidebar-logo">M</span>
             <span class="sidebar-brand-text">
                 <span class="sidebar-brand-name">Metronik</span>
@@ -23,8 +30,9 @@
         {{-- ================= UTAMA ================= --}}
         <ul class="sidebar-list">
             <li>
-                <a href="#" class="sidebar-link" title="Dashboard" aria-current="page"
-                   x-on:click="closeMobile()">{{-- route('dashboard') --}}
+                <a href="{{ route('dashboard') }}" class="sidebar-link" title="Dashboard"
+                   @if (request()->routeIs('dashboard')) aria-current="page" @endif
+                   x-on:click="closeMobile()">
                     <span class="sidebar-link-main">
                         <svg class="feather" width="16" height="16" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -43,8 +51,8 @@
         {{-- ================= KEUANGAN ================= --}}
         <div class="sidebar-heading">Keuangan</div>
         <ul class="sidebar-list">
-            <li x-data="{ open: false }">
-                <a href="#" class="sidebar-link" title="Transaksi"
+            <li x-data="{ open: @js(request()->routeIs('transactions.*')) }">
+                <a href="#" @class(['sidebar-link', 'is-parent-active' => request()->routeIs('transactions.*')]) title="Transaksi"
                    x-on:click.prevent="open = !open"
                    :aria-expanded="open.toString()">
                     <span class="sidebar-link-main">
@@ -64,9 +72,9 @@
                     </span>
                 </a>
                 <ul class="sidebar-submenu" x-show="open" x-collapse>
-                    <li><a href="#" class="sidebar-sublink">Daftar transaksi</a></li>{{-- route('transactions.index') --}}
-                    <li><a href="#" class="sidebar-sublink">Riwayat</a></li>{{-- route('transactions.history') --}}
-                    <li><a href="#" class="sidebar-sublink">Impor mutasi</a></li>{{-- route('transactions.import') --}}
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.index')) aria-current="page" @endif>Daftar transaksi</a></li>{{-- route('transactions.index') --}}
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.history')) aria-current="page" @endif>Riwayat</a></li>{{-- route('transactions.history') --}}
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.import')) aria-current="page" @endif>Impor mutasi</a></li>{{-- route('transactions.import') --}}
                 </ul>
             </li>
         </ul>
@@ -76,6 +84,7 @@
         <ul class="sidebar-list">
             <li>
                 <a href="#" class="sidebar-link" title="Master motor"
+                   @if (request()->routeIs('motors.*')) aria-current="page" @endif
                    x-on:click="closeMobile()">{{-- route('motors.index') --}}
                     <span class="sidebar-link-main">
                         <svg class="feather" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -93,8 +102,8 @@
                 </a>
             </li>
 
-            <li x-data="{ open: false }">
-                <a href="#" class="sidebar-link" title="Maintenance"
+            <li x-data="{ open: @js(request()->routeIs('maintenance.*')) }">
+                <a href="#" @class(['sidebar-link', 'is-parent-active' => request()->routeIs('maintenance.*')]) title="Maintenance"
                    x-on:click.prevent="open = !open"
                    :aria-expanded="open.toString()">
                     <span class="sidebar-link-main">
@@ -109,9 +118,9 @@
                     </span>
                 </a>
                 <ul class="sidebar-submenu" x-show="open" x-collapse>
-                    <li><a href="#" class="sidebar-sublink">Catatan servis</a></li>{{-- route('maintenance.services.index') --}}
-                    <li><a href="#" class="sidebar-sublink">Bensin dan KM</a></li>{{-- route('maintenance.fuel.index') --}}
-                    <li><a href="#" class="sidebar-sublink">Komponen</a></li>{{-- route('maintenance.components.index') --}}
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('maintenance.services.*')) aria-current="page" @endif>Catatan servis</a></li>{{-- route('maintenance.services.index') --}}
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('maintenance.fuel.*')) aria-current="page" @endif>Bensin dan KM</a></li>{{-- route('maintenance.fuel.index') --}}
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('maintenance.components.*')) aria-current="page" @endif>Komponen</a></li>{{-- route('maintenance.components.index') --}}
                 </ul>
             </li>
         </ul>
@@ -121,6 +130,7 @@
         <ul class="sidebar-list">
             <li>
                 <a href="#" class="sidebar-link" title="Rencana pembelian"
+                   @if (request()->routeIs('purchase-plans.*')) aria-current="page" @endif
                    x-on:click="closeMobile()">{{-- route('purchase-plans.index') --}}
                     <span class="sidebar-link-main">
                         <i data-feather="shopping-bag"></i>
@@ -133,6 +143,7 @@
             </li>
             <li>
                 <a href="#" class="sidebar-link" title="Catatan"
+                   @if (request()->routeIs('notes.*')) aria-current="page" @endif
                    x-on:click="closeMobile()">{{-- route('notes.index') --}}
                     <span class="sidebar-link-main">
                         <i data-feather="file"></i>
@@ -145,8 +156,8 @@
         {{-- ================= SISTEM ================= --}}
         <div class="sidebar-heading">Sistem</div>
         <ul class="sidebar-list">
-            <li x-data="{ open: false }">
-                <a href="#" class="sidebar-link" title="Pengaturan"
+            <li x-data="{ open: @js(request()->routeIs('profile.*', 'settings.*')) }">
+                <a href="#" @class(['sidebar-link', 'is-parent-active' => request()->routeIs('profile.*', 'settings.*')]) title="Pengaturan"
                    x-on:click.prevent="open = !open"
                    :aria-expanded="open.toString()">
                     <span class="sidebar-link-main">
@@ -160,9 +171,10 @@
                     </span>
                 </a>
                 <ul class="sidebar-submenu" x-show="open" x-collapse>
-                    <li><a href="#" class="sidebar-sublink">Profil</a></li>{{-- route('profile.edit') --}}
-                    <li><a href="#" class="sidebar-sublink">Tampilan</a></li>
-                    <li><a href="#" class="sidebar-sublink">Notifikasi</a></li>
+                    <li><a href="{{ route('profile.edit') }}" class="sidebar-sublink" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profil</a></li>
+                    {{-- Sesuaikan nama route Tampilan dengan route Anda (cek: php artisan route:list --path=settings) --}}
+                    <li><a href="{{ route('settings.appearance') }}" class="sidebar-sublink" @if (request()->routeIs('settings.appearance*')) aria-current="page" @endif>Tampilan</a></li>
+                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('settings.notifications*')) aria-current="page" @endif>Notifikasi</a></li>{{-- route('settings.notifications') --}}
                 </ul>
             </li>
         </ul>

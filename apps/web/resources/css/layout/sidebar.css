@@ -15,8 +15,8 @@
   --sb-tx: #09090b;
   --sb-t2: #3f3f46;
   --sb-mu: #5b6270;
-  --sb-pr: #2563eb;
-  --sb-nav: #09090b;   /* latar item aktif */
+  --sb-pr: var(--mtk-primary, #2563eb);   /* logo & fokus: ikut palet tema */
+  --sb-nav: var(--mtk-nav, #09090b);      /* latar item aktif: ikut palet dan mode (theme.css) */
   --sb-bad: #dc2626;
 
   position: fixed;
@@ -44,7 +44,7 @@
   box-sizing: border-box;
 }
 
-/* Token warna (gelap): item aktif memakai biru primary */
+/* Token warna (gelap). Warna item aktif sudah diatur --mtk-nav (theme.css) */
 :root[data-mode='dark'] .sidebar,
 :root[data-bs-theme='dark'] .sidebar,
 :root[data-theme='dark'] .sidebar {
@@ -54,7 +54,6 @@
   --sb-tx: #fafafa;
   --sb-t2: #d4d4d8;
   --sb-mu: #a1a1aa;
-  --sb-nav: #2563eb;
 }
 
 .sidebar :focus-visible {
@@ -298,6 +297,14 @@
 }
 
 /* --------------------------------------------------------------------------
+   Area konten: .app-main = kolom di kanan sidebar, .app-content = padding halaman
+   (sama dengan prototipe: 24px 32px 64px, mobile 16px 16px 48px)
+   -------------------------------------------------------------------------- */
+.app-content {
+  padding: 24px 32px 64px;
+}
+
+/* --------------------------------------------------------------------------
    Desktop (> 820px)
    -------------------------------------------------------------------------- */
 @media (min-width: 821px) {
@@ -383,6 +390,10 @@
   .sidebar-toggle {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .app-content {
+    padding: 16px 16px 48px;
   }
 }
 

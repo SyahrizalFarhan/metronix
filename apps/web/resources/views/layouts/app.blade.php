@@ -53,7 +53,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div class="app-shell bg-gray-100"
+        <div class="app-shell"
              x-data="sidebar"
              x-on:keydown.escape.window="closeMobile()">
 
@@ -64,20 +64,16 @@
 
             <x-sidebar />
 
+            {{-- Kolom kanan: margin-kiri dari sidebar.css --}}
             <div class="app-main">
                 @include('layouts.navigation')
 
-                <!-- Page Heading -->
-                @isset($header)
-                    <header class="bg-white shadow">
-                        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                            {{ $header }}
-                        </div>
-                    </header>
-                @endisset
+                {{-- Padding halaman: 24px 32px 64px (ponsel 16px 16px 48px) --}}
+                <main class="app-content">
+                    @isset($header)
+                        <div class="mb-4">{{ $header }}</div>
+                    @endisset
 
-                <!-- Page Content -->
-                <main>
                     {{ $slot }}
                 </main>
             </div>
