@@ -1,0 +1,44 @@
+/* =====================================================================
+   Kerangka guest (layouts/guest.blade.php) + halaman Masuk.
+   Bootstrap mengurus input, label, tombol, spasi, dan status validasi.
+   Alpine.js mengurus interaksi. File ini hanya kustomisasi tampilan.
+   Memakai .topbar-toggle/.topbar-btn (navigation.css) dan
+   .theme-tile/.theme-amount/.theme-bar/.theme-tag (theme.css).
+   ===================================================================== */
+
+.login { font-size: 13px; line-height: 20px; }   /* grid dua kolom: kelas Bootstrap di guest.blade.php */
+
+/* Kolom kiri */
+.login-left { padding: 32px 48px; background: var(--bs-body-bg); }
+.login-logo {
+  width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  background: var(--mtk-primary); color: #fff; font-size: 16px; font-weight: 700;
+}
+.login-main { flex: 1; width: 100%; max-width: 400px; margin: 0 auto; padding: 32px 0; display: flex; flex-direction: column; justify-content: center; }
+.login-title { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+.login-sub { margin: 8px 0 24px; color: var(--bs-secondary-color); }
+.login-foot { text-align: center; font-size: 12px; line-height: 16px; color: var(--bs-secondary-color); }
+
+/* Ukuran input prototipe: tinggi 44px, ruang untuk ikon kiri dan tombol mata kanan */
+.login-input .form-control { height: 44px; padding-right: 44px; border-radius: 8px; font-size: 14px; }
+.login-input .form-control:not(.is-invalid) { border-color: color-mix(in srgb, var(--bs-border-color), var(--bs-body-color) 12%); }
+.login-input.has-icon .form-control { padding-left: 36px; }
+.login-input .form-control.is-invalid { background-image: none; }   /* ikon error bawaan bentrok dengan tombol mata */
+
+.login-link { color: var(--mtk-ptext); font-weight: 500; text-decoration: none; }
+.login-link:hover { text-decoration: underline; }
+.login-submit { height: 44px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+
+/* Ikon Feather (svg hasil feather.replace()) */
+.login .feather { width: 16px; height: 16px; }
+.login-feat .feather, .login-input .btn .feather { width: 18px; height: 18px; }
+.login-input input::-ms-reveal { display: none; }   /* Edge menambah tombol mata sendiri; kita sudah punya */
+
+/* Kolom kanan */
+.login-right { padding: 48px; background: var(--mtk-ptint); }
+.login-right-inner { max-width: 460px; display: flex; flex-direction: column; gap: 32px; }
+.login-headline { margin: 0; max-width: 420px; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+.login-feat { font-size: 14px; }
+.login-preview { max-width: 320px; padding: 24px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+
+@media (max-width: 991.98px) { .login-left { padding: 24px; } }

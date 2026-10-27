@@ -5,7 +5,7 @@
     - href="#"      : route modul belum dibuat. Ganti dengan route(...) pada komentarnya setelah route ada
                       (pola routeIs() aman dipakai walau route-nya belum ada).
 --}}
-<aside class="sidebar"
+<aside id="app-sidebar" class="sidebar"
        :class="{ 'is-collapsed': collapsed, 'is-open': mobileOpen }"
        aria-label="Navigasi utama">
 
@@ -54,7 +54,8 @@
             <li x-data="{ open: @js(request()->routeIs('transactions.*')) }">
                 <a href="#" @class(['sidebar-link', 'is-parent-active' => request()->routeIs('transactions.*')]) title="Transaksi"
                    x-on:click.prevent="open = !open"
-                   :aria-expanded="open.toString()">
+                   :aria-expanded="open.toString()"
+                   aria-controls="submenu-transactions">
                     <span class="sidebar-link-main">
                         <svg class="feather" width="16" height="16" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -71,7 +72,7 @@
                         </span>
                     </span>
                 </a>
-                <ul class="sidebar-submenu" x-show="open" x-collapse>
+                <ul id="submenu-transactions" class="sidebar-submenu" x-show="open" x-cloak x-collapse>
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.index')) aria-current="page" @endif>Daftar transaksi</a></li>{{-- route('transactions.index') --}}
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.history')) aria-current="page" @endif>Riwayat</a></li>{{-- route('transactions.history') --}}
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.import')) aria-current="page" @endif>Impor mutasi</a></li>{{-- route('transactions.import') --}}
@@ -105,7 +106,8 @@
             <li x-data="{ open: @js(request()->routeIs('maintenance.*')) }">
                 <a href="#" @class(['sidebar-link', 'is-parent-active' => request()->routeIs('maintenance.*')]) title="Maintenance"
                    x-on:click.prevent="open = !open"
-                   :aria-expanded="open.toString()">
+                   :aria-expanded="open.toString()"
+                   aria-controls="submenu-maintenance">
                     <span class="sidebar-link-main">
                         <i data-feather="tool"></i>
                         <span class="sidebar-label">Maintenance</span>
@@ -117,7 +119,7 @@
                         </span>
                     </span>
                 </a>
-                <ul class="sidebar-submenu" x-show="open" x-collapse>
+                <ul id="submenu-maintenance" class="sidebar-submenu" x-show="open" x-cloak x-collapse>
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('maintenance.services.*')) aria-current="page" @endif>Catatan servis</a></li>{{-- route('maintenance.services.index') --}}
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('maintenance.fuel.*')) aria-current="page" @endif>Bensin dan KM</a></li>{{-- route('maintenance.fuel.index') --}}
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('maintenance.components.*')) aria-current="page" @endif>Komponen</a></li>{{-- route('maintenance.components.index') --}}
@@ -159,7 +161,8 @@
             <li x-data="{ open: @js(request()->routeIs('profile.*', 'settings.*')) }">
                 <a href="#" @class(['sidebar-link', 'is-parent-active' => request()->routeIs('profile.*', 'settings.*')]) title="Pengaturan"
                    x-on:click.prevent="open = !open"
-                   :aria-expanded="open.toString()">
+                   :aria-expanded="open.toString()"
+                   aria-controls="submenu-settings">
                     <span class="sidebar-link-main">
                         <i data-feather="settings"></i>
                         <span class="sidebar-label">Pengaturan</span>
@@ -170,7 +173,7 @@
                         </span>
                     </span>
                 </a>
-                <ul class="sidebar-submenu" x-show="open" x-collapse>
+                <ul id="submenu-settings" class="sidebar-submenu" x-show="open" x-cloak x-collapse>
                     <li><a href="{{ route('profile.edit') }}" class="sidebar-sublink" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profil</a></li>
                     {{-- Sesuaikan nama route Tampilan dengan route Anda (cek: php artisan route:list --path=settings) --}}
                     <li><a href="{{ route('settings.appearance') }}" class="sidebar-sublink" @if (request()->routeIs('settings.appearance*')) aria-current="page" @endif>Tampilan</a></li>

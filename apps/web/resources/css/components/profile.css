@@ -1,0 +1,316 @@
+/* ==========================================================================
+   Halaman Profil — disalin dari prototipe Metronik
+   Warna aksen (--pf-pr / --pf-pt / --pf-tint) mengikuti palet dari theme.css
+   ========================================================================== */
+
+.pf {
+  --pf-surface: #ffffff;
+  --pf-s2: #f4f4f5;
+  --pf-line: #e5e7eb;
+  --pf-line2: #d4d4d8;
+  --pf-tx: #09090b;
+  --pf-t2: #3f3f46;
+  --pf-mu: #5b6270;
+  --pf-pr: var(--mtk-primary, #2563eb);    /* ikut palet */
+  --pf-pt: var(--mtk-ptext, #1d4ed8);      /* ikut palet dan mode */
+  --pf-tint: var(--mtk-ptint, #dbeafe);    /* ikut palet dan mode */
+  --pf-bad: #dc2626;
+  --pf-bad-tx: #b91c1c;
+  --pf-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 960px;
+  padding: 0;                               /* padding halaman: .app-content */
+  color: var(--pf-tx);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+:root[data-mode='dark'] .pf,
+:root[data-bs-theme='dark'] .pf,
+:root[data-theme='dark'] .pf {
+  --pf-surface: #131318;
+  --pf-s2: #1e1e26;
+  --pf-line: #2a2a33;
+  --pf-line2: #3f3f46;
+  --pf-tx: #fafafa;
+  --pf-t2: #d4d4d8;
+  --pf-mu: #a1a1aa;
+  --pf-bad-tx: #fca5a5;
+  --pf-shadow: none;
+}
+
+.pf *,
+.pf *::before,
+.pf *::after {
+  box-sizing: border-box;
+}
+
+.pf :focus-visible {
+  outline: 2px solid var(--pf-pr);
+  outline-offset: 2px;
+}
+
+/* Header halaman */
+.pf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pf .pf-crumb {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pf-mu);
+}
+
+.pf .pf-title {
+  margin: 4px 0 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pf-tx);
+}
+
+.pf .pf-sub {
+  margin: 4px 0 0;
+  color: var(--pf-mu);
+}
+
+/* Kartu */
+.pf .pf-card {
+  margin: 0;
+  padding: 24px;
+  scroll-margin-top: 88px;                  /* agar #kata-sandi tidak tertutup topbar */
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-line);
+  border-radius: 12px;
+  box-shadow: var(--pf-shadow);
+  transition: border-color 0.15s;
+}
+
+.pf .pf-card:hover {
+  border-color: var(--pf-line2);
+}
+
+.pf .pf-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--pf-tx);
+}
+
+.pf .pf-card-icon {
+  display: flex;
+  color: var(--pf-pt);
+}
+
+/* Foto + identitas */
+.pf .pf-who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.pf .pf-av {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--pf-tint);
+  color: var(--pf-pt);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pf .pf-av-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf .pf-who-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.pf .pf-who-role {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pf-mu);
+}
+
+.pf .pf-who-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Form */
+.pf .pf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf .pf-form--two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.pf .pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pf .pf-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pf .pf-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--pf-line2);
+  border-radius: 8px;
+  background: var(--pf-surface);
+  color: var(--pf-tx);
+  font: inherit;
+  font-size: 13px;
+}
+
+.pf .pf-input:focus-visible {
+  outline: 2px solid var(--pf-pr);
+  outline-offset: 0;
+  border-color: var(--pf-pr);
+}
+
+.pf .pf-input[aria-invalid='true'] {
+  border-color: var(--pf-bad);
+}
+
+.pf .pf-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pf-mu);
+}
+
+.pf .pf-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pf-bad-tx);
+}
+
+.pf .pf-who ~ .pf-error {
+  margin-bottom: 16px;
+}
+
+.pf .pf-actions {
+  margin-top: 16px;
+}
+
+/* Tombol */
+.pf .pf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--pf-line);
+  border-radius: 8px;
+  background: var(--pf-surface);
+  color: var(--pf-tx);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pf .pf-btn:hover {
+  background: var(--pf-s2);
+}
+
+.pf .pf-btn--primary,
+.pf .pf-btn--primary:hover {
+  background: var(--pf-pr);
+  border-color: var(--pf-pr);
+  color: #fff;
+}
+
+.pf .pf-btn--primary:hover {
+  filter: brightness(1.1);
+}
+
+.pf .pf-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pf-pt);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Toast */
+.pf .pf-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--pf-tx);
+  color: var(--pf-surface);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Ponsel */
+@media (max-width: 820px) {
+  .pf .pf-form--two {
+    grid-template-columns: 1fr;
+  }
+
+  .pf .pf-who-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .pf .pf-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf * {
+    transition: none !important;
+  }
+}

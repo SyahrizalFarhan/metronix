@@ -1,4 +1,4 @@
-<x-guest-layout>
+{{-- <x-guest-layout>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -52,5 +52,54 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+    </form>
+</x-guest-layout> --}}
+
+<x-guest-layout>
+    <h1 class="login-title">Masuk ke {{ config('app.name') }}</h1>
+    <p class="login-sub">Kelola keuangan dan perawatan motor Anda di satu tempat.</p>
+
+    <!-- Session Status -->
+    @if (session('status'))
+        <div class="alert alert-success py-2" role="status">{{ session('status') }}</div>
+    @endif
+
+    {{-- Alpine: loading mencegah kirim ganda, remember menampilkan bantuan, pageshow mereset saat kembali (Back) --}}
+    <form method="POST" action="{{ route('login') }}" class="d-flex flex-column gap-3"
+          x-data="{ loading: false, remember: false }"
+          @submit="loading ? $event.preventDefault() : loading = true"
+          @pageshow.window="loading = false">
+        @csrf
+
+        <x-form.input name="email" label="Email" type="email" :value="old('email')"
+            placeholder="nama@contoh.com" required autofocus autocomplete="username">
+            <x-slot:icon>
+                <i data-feather="mail"></i>
+            </x-slot:icon>
+        </x-form.input>
+
+        <x-form.input name="password" label="Kata sandi" type="password"
+            placeholder="Masukkan kata sandi" required autocomplete="current-password">
+            <x-slot:icon>
+                <i data-feather="lock"></i>
+            </x-slot:icon>
+        </x-form.input>
+
+        <div class="d-flex justify-content-between align-items-center gap-3">
+            <div class="form-check mb-0">
+                <input id="remember_me" type="checkbox" name="remember" class="form-check-input" x-model="remember">
+                <label for="remember_me" class="form-check-label">Ingat saya</label>
+            </div>
+
+            @if (Route::has('password.request'))
+                <a href="{{ route('password.request') }}" class="login-link">Lupa kata sandi?</a>
+            @endif
+        </div>
+
+        <div x-show="remember" x-cloak class="form-text mt-0" role="status">
+            Anda tetap masuk di perangkat ini. Jangan aktifkan di komputer bersama.
+        </div>
+
+        <x-form.submit class="w-100 login-submit">Masuk</x-form.submit>
     </form>
 </x-guest-layout>

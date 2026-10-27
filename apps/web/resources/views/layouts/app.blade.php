@@ -62,7 +62,7 @@
                  x-show="mobileOpen" x-cloak x-transition.opacity
                  x-on:click="closeMobile()"></div>
 
-            <x-sidebar />
+            @include('layouts.sidebar')
 
             {{-- Kolom kanan: margin-kiri dari sidebar.css --}}
             <div class="app-main">

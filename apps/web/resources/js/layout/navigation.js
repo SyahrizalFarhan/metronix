@@ -1,45 +1,38 @@
 /*
- * Navigation (topbar) Metronik: state Alpine untuk dropdown, tema, dan jam WIB.
+ * Navigation (topbar) Metronik: state Alpine untuk dropdown dan jam WIB.
+ * Tema dikelola oleh $store.theme (layout/theme.js), bukan di sini.
  *
- * Pakai di resources/js/app.js, SEBELUM Alpine.start():
- *
- *   import Alpine from 'alpinejs'
- *   import './navigation'
- *   window.Alpine = Alpine
- *   Alpine.start()
+ * Daftarkan di resources/js/app.js: import './layout/navigation'
  */
 document.addEventListener('alpine:init', () => {
     Alpine.data('navigation', () => ({
         dd: null,          // dropdown aktif: 'notif' | 'prof' | null
-        mode: 'light',     // light | dark
         clock: '--:--',
+        timer: null,
 
+        // Dipanggil otomatis oleh Alpine: jangan tambahkan x-init="init()" di Blade
         init() {
-            this.mode = document.documentElement.getAttribute('data-bs-theme') || 'light';
             this.tick();
-            setInterval(() => this.tick(), 15000);
+            this.schedule();
+        },
+
+        destroy() {
+            clearTimeout(this.timer);
+        },
+
+        // Perbarui tepat saat menit berganti, bukan polling
+        schedule() {
+            const wait = 60000 - (Date.now() % 60000) + 50;
+            this.timer = setTimeout(() => {
+                this.tick();
+                this.schedule();
+            }, wait);
         },
 
         tick() {
             this.clock = new Intl.DateTimeFormat('id-ID', {
-                hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta',
+                hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta',
             }).format(new Date()).replace('.', ':');
-        },
-
-        setMode(m) {
-            this.mode = m;
-            document.documentElement.setAttribute('data-bs-theme', m);
-            try { localStorage.setItem('mtk-theme', JSON.stringify({ mode: m })); } catch (e) {}
         },
     }));
 });
-
-// Terapkan tema tersimpan secepat mungkin (kurangi kedipan saat halaman dimuat)
-(function () {
-    try {
-        const s = JSON.parse(localStorage.getItem('mtk-theme'));
-        if (s && /^(light|dark)$/.test(s.mode)) {
-            document.documentElement.setAttribute('data-bs-theme', s.mode);
-        }
-    } catch (e) {}
-})();
