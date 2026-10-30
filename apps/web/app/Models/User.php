@@ -39,9 +39,7 @@ class User extends Authenticatable implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('avatar')
-            ->singleFile() // foto lama otomatis diganti
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+ $this->addMediaCollection('avatar')->singleFile();
     }
 
     public function registerMediaConversions(?Media $media = null): void

@@ -47,7 +47,21 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600|inter:400,500,600,700&display=swap" rel="stylesheet" />
+
+        {{-- Pasang palet dan mode tersimpan SEBELUM paint pertama, supaya layar tidak
+             berkedip terang lalu gelap. Mencerminkan resources/js/layout/theme.js;
+             kunci 'mtk-theme' harus sama di kedua tempat. --}}
+        <script>
+            try {
+                var s = JSON.parse(localStorage.getItem('mtk-theme')) || {}, d = document.documentElement;
+                if (/^[a-z]+$/.test(s.palette || '')) d.dataset.palette = s.palette;
+                var m = s.mode || 'system';
+                d.setAttribute('data-bs-theme',
+                    m === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m);
+            } catch (e) {}
+        </script>
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -63,6 +77,16 @@
                  x-on:click="closeMobile()"></div>
 
             @include('layouts.sidebar')
+
+            {{-- Sidebar ciut tersimpan: pasang sebelum paint agar tidak menyusut setelah JS siap.
+                 Kunci 'sidebar.collapsed' harus sama dengan resources/js/layout/sidebar.js. --}}
+            <script>
+                try {
+                    if (localStorage.getItem('sidebar.collapsed') === '1') {
+                        document.querySelector('.sidebar').classList.add('is-collapsed');
+                    }
+                } catch (e) {}
+            </script>
 
             {{-- Kolom kanan: margin-kiri dari sidebar.css --}}
             <div class="app-main">

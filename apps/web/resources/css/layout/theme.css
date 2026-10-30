@@ -110,7 +110,7 @@ body { background-color: var(--mtk-bg); }
 }
 .theme-option:hover { border-color: color-mix(in srgb, var(--bs-border-color), var(--bs-body-color) 12%); }
 .theme-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.theme-option.is-selected { border-color: var(--mtk-active); box-shadow: 0 0 0 1px var(--mtk-active); }
+.theme-option:has(input:checked) { border-color: var(--mtk-active); box-shadow: 0 0 0 1px var(--mtk-active); }
 .theme-option:focus-within { outline: 2px solid var(--mtk-active); outline-offset: 2px; }
 .theme-option--pal { flex-direction: column; gap: 12px; padding: 12px; }
 .theme-option--mode { align-items: center; gap: 12px; padding: 16px; }
@@ -120,7 +120,7 @@ body { background-color: var(--mtk-bg); }
   align-items: center; justify-content: center; background: var(--mtk-active); color: #fff;
 }
 .theme-check svg { width: 14px; height: 14px; }
-.theme-option.is-selected .theme-check { display: flex; }
+.theme-option:has(input:checked) .theme-check { display: flex; }
 
 .theme-optx { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 4px; }
 
@@ -147,7 +147,7 @@ body { background-color: var(--mtk-bg); }
   background: var(--bs-secondary-bg); color: var(--bs-body-color);
 }
 .theme-mi svg { width: 18px; height: 18px; }
-.theme-option.is-selected .theme-mi { background: var(--mtk-ptint); color: var(--mtk-ptext); }
+.theme-option:has(input:checked) .theme-mi { background: var(--mtk-ptint); color: var(--mtk-ptext); }
 
 /* Pratinjau */
 .theme-pv { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
