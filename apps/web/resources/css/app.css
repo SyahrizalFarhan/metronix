@@ -1,8 +1,14 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'tom-select/dist/css/tom-select.default.css';
 @import './layout/theme.css';
+@import './layout/bootstrap-theme.css';
+@import './components/utilities.css';
+@import './components/controls.css';
 @import './layout/sidebar.css';
 @import './layout/navigation.css';
 @import './components/profile.css';
+@import './components/select.css';
+/* @import './components/data-table.css'; */
 @import './auth/login.css';
 
 :root {

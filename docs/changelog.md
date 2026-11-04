@@ -32,3 +32,5 @@ Sidebar using Alpine Js Installed
 Media Library Installed
 
 Navbar using Alpine Js Installed
+
+Add avatar using Media LiBRARY

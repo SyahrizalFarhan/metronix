@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Tema Bootstrap untuk Metronix: SATU tempat yang membuat komponen Bootstrap
+   tampil sesuai desain. Halaman cukup memakai kelas Bootstrap biasa.
+   Berlaku di layout aplikasi (.app-shell); halaman login (layout guest) tidak terpengaruh.
+   Warna selalu dari token, jadi mode terang/gelap dan palet otomatis ikut.
+   Harus dimuat SETELAH bootstrap.css dan theme.css.
+   ========================================================================== */
+
+/* 1. Warna status Bootstrap mengikuti token tema. Setelah ini bg-success-subtle,
+      text-danger-emphasis, alert-warning, badge, dst. memakai warna yang sama di seluruh aplikasi. */
+:root {
+  --bs-success-text-emphasis: var(--mtk-ok-text);
+  --bs-success-bg-subtle: var(--mtk-ok-tint);
+  --bs-success-border-subtle: color-mix(in srgb, var(--mtk-ok-text) 25%, transparent);
+
+  --bs-warning-text-emphasis: var(--mtk-warn-text);
+  --bs-warning-bg-subtle: var(--mtk-warn-tint);
+  --bs-warning-border-subtle: color-mix(in srgb, var(--mtk-warn-text) 25%, transparent);
+
+  --bs-danger-text-emphasis: var(--mtk-bad-text);
+  --bs-danger-bg-subtle: var(--mtk-bad-tint);
+  --bs-danger-border-subtle: color-mix(in srgb, var(--mtk-bad-text) 25%, transparent);
+
+  /* info = warna aksen palet yang sedang dipilih */
+  --bs-info-text-emphasis: var(--mtk-ptext);
+  --bs-info-bg-subtle: var(--mtk-ptint);
+  --bs-info-border-subtle: color-mix(in srgb, var(--mtk-primary) 25%, transparent);
+  --bs-primary-border-subtle: color-mix(in srgb, var(--mtk-primary) 25%, transparent);
+}
+
+/* 2. Skala dasar aplikasi */
+.app-shell {
+  --app-text-2: #3f3f46;
+  --app-line-strong: #d4d4d8;
+  --bs-border-radius-sm: 6px;   /* rounded-1: tag */
+  --bs-border-radius: 8px;      /* rounded, rounded-2: tombol, input */
+  --bs-border-radius-lg: 12px;  /* rounded-3: kartu */
+
+  font-size: 13px;
+  line-height: 20px;
+}
+
+[data-bs-theme='dark'] .app-shell {
+  --app-text-2: #d4d4d8;
+  --app-line-strong: #3f3f46;
+}
+
+/* 3. Judul */
+.app-shell h1, .app-shell .h1 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em; }
+.app-shell h2, .app-shell .h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.app-shell h3, .app-shell .h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* 4. Tombol: .btn (36px), .btn-sm (32px), .btn-lg (44px) */
+.app-shell .btn {
+  --bs-btn-padding-x: 12px;
+  --bs-btn-padding-y: 0;
+  --bs-btn-font-size: 13px;
+  --bs-btn-font-weight: 500;
+  --bs-btn-disabled-opacity: 0.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+}
+.app-shell .btn-sm { --bs-btn-font-size: 12px; height: 32px; }
+.app-shell .btn-lg { --bs-btn-font-size: 14px; height: 44px; }
+
+/* Tombol netral (pengganti "secondary" bawaan Bootstrap) */
+.app-shell .btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-active-bg: var(--bs-secondary-bg);
+  --bs-btn-active-border-color: var(--bs-border-color);
+  --bs-btn-disabled-color: var(--bs-body-color);
+  --bs-btn-disabled-bg: var(--bs-body-bg);
+  --bs-btn-disabled-border-color: var(--bs-border-color);
+}
+
+/* 5. Form: input dan select 36px (sm 32px, lg 44px) */
+.app-shell .form-control,
+.app-shell .form-select {
+  --bs-border-color: var(--app-line-strong);  /* lewat variabel agar fokus dan is-invalid tetap bekerja */
+  height: 36px;
+  padding-block: 0;
+  font-size: 13px;
+}
+.app-shell .form-select.w-auto { min-width: 160px; }
+.app-shell textarea.form-control { height: auto; min-height: 72px; padding-block: 8px; }
+.app-shell .form-control-sm, .app-shell .form-select-sm { height: 32px; font-size: 12px; }
+.app-shell .form-control-lg, .app-shell .form-select-lg { height: 44px; font-size: 14px; }
+.app-shell .form-label { margin-bottom: 4px; font-size: 13px; font-weight: 500; }
+.app-shell .invalid-feedback, .app-shell .form-text { font-size: 12px; line-height: 16px; }
+.app-shell .form-check-input { width: 16px; height: 16px; margin-top: 0; }
+.app-shell .form-check .form-check-input { margin-top: 2px; }
+
+/* 6. Kartu */
+.app-shell .card {
+  --bs-card-border-radius: var(--bs-border-radius-lg);
+  --bs-card-inner-border-radius: calc(var(--bs-border-radius-lg) - 1px);
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-spacer-x: 24px;
+  --bs-card-spacer-y: 24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s;
+}
+.app-shell .card:hover { border-color: var(--app-line-strong); }
+[data-bs-theme='dark'] .app-shell .card { box-shadow: none; }
+
+/* 7. Tabel: <table class="table table-hover align-middle"> */
+.app-shell .table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--bs-border-color);
+  --bs-table-hover-bg: var(--bs-secondary-bg);
+  --bs-table-hover-color: var(--bs-body-color);
+  margin-bottom: 0;
+}
+.app-shell .table > :not(caption) > * > * { padding: 12px 16px; }
+.app-shell .table > thead > tr > * {
+  color: var(--bs-secondary-color);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.app-shell .table > tbody > tr:last-child > * { border-bottom-width: 0; }
+.app-shell .table-responsive { overflow-y: hidden; }
+
+/* 8. Badge (dipakai oleh <x-tag>) dan alert */
+.app-shell .badge {
+  --bs-badge-padding-x: 8px;
+  --bs-badge-padding-y: 0;
+  --bs-badge-font-size: 12px;
+  --bs-badge-font-weight: 500;
+  --bs-badge-border-radius: var(--bs-border-radius-sm);
+  line-height: 16px;
+}
+.app-shell .alert {
+  --bs-alert-padding-x: 16px;
+  --bs-alert-padding-y: 12px;
+  --bs-alert-margin-bottom: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Ikon Feather di dalam tombol dan menu: 16px; ruangnya dipesan sebelum feather.replace() */
+.app-shell .btn .feather,
+.app-shell .dropdown-item .feather,
+.app-shell .btn i[data-feather],
+.app-shell .dropdown-item i[data-feather] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.app-shell .btn i[data-feather],
+.app-shell .dropdown-item i[data-feather] { display: inline-block; }
+/* Ikon Feather (<i data-feather>): 16px, warna mengikuti teks */
+.app-shell .feather { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* 9. Dropdown: <div class="dropdown"> + <div class="dropdown-menu"> */
+.app-shell .dropdown-menu {
+  --bs-dropdown-font-size: 13px;
+  --bs-dropdown-min-width: 180px;
+  --bs-dropdown-padding-x: 8px;
+  --bs-dropdown-padding-y: 8px;
+  --bs-dropdown-border-radius: var(--bs-border-radius-lg);
+  --bs-dropdown-inner-border-radius: calc(var(--bs-border-radius-lg) - 1px);
+  --bs-dropdown-bg: var(--bs-body-bg);
+  --bs-dropdown-color: var(--bs-body-color);
+  --bs-dropdown-border-color: var(--bs-border-color);
+  --bs-dropdown-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  --bs-dropdown-link-color: var(--bs-body-color);
+  --bs-dropdown-link-hover-color: var(--bs-body-color);
+  --bs-dropdown-link-hover-bg: var(--bs-secondary-bg);
+  --bs-dropdown-link-active-color: var(--bs-body-color);
+  --bs-dropdown-link-active-bg: var(--bs-secondary-bg);
+  --bs-dropdown-item-padding-x: 12px;
+  --bs-dropdown-item-padding-y: 8px;
+  --bs-dropdown-item-border-radius: var(--bs-border-radius);
+  --bs-dropdown-header-color: var(--bs-secondary-color);
+  --bs-dropdown-header-padding-x: 12px;
+  --bs-dropdown-header-padding-y: 4px;
+}
+.app-shell .dropdown-header { font-size: 12px; line-height: 16px; font-weight: 500; padding-bottom: 8px; }

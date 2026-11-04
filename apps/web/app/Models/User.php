@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\HasAuditColumns;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -22,7 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements HasMedia
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles, InteractsWithMedia;
+    use HasFactory, Notifiable, HasRoles, InteractsWithMedia, HasAuditColumns;
 
     /**
      * Get the attributes that should be cast.
@@ -39,7 +40,9 @@ class User extends Authenticatable implements HasMedia
 
     public function registerMediaCollections(): void
     {
- $this->addMediaCollection('avatar')->singleFile();
+        $this->addMediaCollection('avatar')
+            ->singleFile() // foto lama otomatis diganti
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 
     public function registerMediaConversions(?Media $media = null): void
@@ -54,7 +57,7 @@ class User extends Authenticatable implements HasMedia
     protected function avatarUrl(): Attribute
     {
         return Attribute::get(
-            fn () => $this->getFirstMediaUrl('avatar', 'thumb') ?: null
+            fn() => $this->getFirstMediaUrl('avatar', 'thumb') ?: null
         );
     }
 
@@ -62,11 +65,11 @@ class User extends Authenticatable implements HasMedia
     protected function initials(): Attribute
     {
         return Attribute::get(
-            fn () => Str::of($this->name)
+            fn() => Str::of($this->name)
                 ->explode(' ')
                 ->filter()
                 ->take(2)
-                ->map(fn ($word) => Str::upper(Str::substr($word, 0, 1)))
+                ->map(fn($word) => Str::upper(Str::substr($word, 0, 1)))
                 ->implode('')
         );
     }

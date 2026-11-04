@@ -1,0 +1,31 @@
+/* Segmented control: <x-segmented> */
+.seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--bs-border-radius); background: var(--bs-secondary-bg); }
+.seg label { position: relative; margin: 0; }
+.seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: block; height: 32px; padding: 0 12px; border-radius: var(--bs-border-radius-sm); line-height: 32px; font-weight: 500; color: var(--app-text-2); }
+.seg label:has(input:checked) span { background: var(--bs-body-bg); color: var(--bs-body-color); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: var(--bs-border-radius-sm); }
+
+/* Kolom cari dengan ikon: <x-form.search> */
+.search-field { display: flex; flex: 1; align-items: center; gap: 8px; max-width: 280px; height: 36px; margin: 0; padding: 0 12px; border-radius: var(--bs-border-radius); background: var(--bs-secondary-bg); color: var(--bs-secondary-color); }
+.search-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--bs-body-color); font: inherit; font-size: 13px; }
+.search-field:focus-within { outline: 2px solid var(--bs-primary); }
+
+/* Tombol ikon polos: <button class="btn btn-icon"> (variabel Bootstrap saja) */
+.app-shell .btn-icon {
+  --bs-btn-padding-x: 0;
+  --bs-btn-color: var(--app-text-2);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  width: 36px;
+}
+
+.app-shell .btn-icon-danger {
+  --bs-btn-hover-color: var(--bs-danger-text-emphasis);
+  --bs-btn-hover-bg: var(--bs-danger-bg-subtle);
+}
+
+.confirm-dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; background: transparent; color: var(--bs-body-color); }
+.confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }

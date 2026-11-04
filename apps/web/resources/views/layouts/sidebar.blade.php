@@ -73,7 +73,8 @@
                     </span>
                 </a>
                 <ul id="submenu-transactions" class="sidebar-submenu" x-show="open" x-cloak x-collapse>
-                    <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.index')) aria-current="page" @endif>Daftar transaksi</a></li>{{-- route('transactions.index') --}}
+                    <li><a href="{{ route('transactions.index') }}" class="sidebar-sublink" @if (request()->routeIs('transactions.index')) aria-current="page" @endif>Daftar transaksi</a></li>{{-- route('transactions.index') --}}
+                    <li><a href="{{ route('transactions.categories.index') }}" class="sidebar-sublink" @if (request()->routeIs('transactions.categories.*')) aria-current="page" @endif>Kategori</a></li>
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.history')) aria-current="page" @endif>Riwayat</a></li>{{-- route('transactions.history') --}}
                     <li><a href="#" class="sidebar-sublink" @if (request()->routeIs('transactions.import')) aria-current="page" @endif>Impor mutasi</a></li>{{-- route('transactions.import') --}}
                 </ul>

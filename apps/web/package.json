@@ -21,6 +21,7 @@
         "@alpinejs/collapse": "^3.17.4",
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.8",
-        "feather-icons": "^4.29.2"
+        "feather-icons": "^4.29.2",
+        "tom-select": "^2.6.2"
     }
 }

@@ -1,0 +1,102 @@
+/* Pilihan yang bisa dicari (Tom Select, lewat x-select). Tema dasar: tom-select.default.css.
+   Aturan ukuran: kontrol SELALU 36px (sama dengan .form-control), baik tertutup maupun terbuka.
+   Kotak cari ada di dalam daftar (plugin dropdown_input), jadi kontrol tidak berubah saat dibuka.
+   Lebar: 100% di dalam kolom form; di toolbar pakai kelas w-select (176px, tetap walau teks pilihan berganti). */
+
+.app-shell .ts-wrapper { width: 100%; }
+
+.app-shell .ts-wrapper .ts-control,
+.app-shell .ts-wrapper.single .ts-control,
+.app-shell .ts-wrapper.single.input-active .ts-control,
+.app-shell .ts-wrapper.dropdown-active .ts-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 36px 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  font-size: 13px;
+  line-height: 20px;
+  box-shadow: none;
+}
+
+.app-shell .ts-wrapper .ts-control .item {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-shell .ts-wrapper .items-placeholder {
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-size: 13px;
+}
+
+.app-shell .ts-wrapper.focus .ts-control {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+.app-shell .ts-wrapper.is-invalid .ts-control { border-color: var(--bs-form-invalid-border-color); }
+
+/* Panah: chevron dari border, warnanya mengikuti tema (terang/gelap) */
+.app-shell .ts-wrapper.single .ts-control::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border: solid var(--bs-secondary-color);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.app-shell .ts-wrapper.single.dropdown-active .ts-control::after {
+  margin-top: -2px;
+  transform: rotate(225deg);
+}
+
+/* Daftar pilihan dipasang di <body> (dropdownParent), jadi tidak berada di bawah .app-shell */
+.ts-dropdown {
+  z-index: 1060;
+  margin: 4px 0 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  font-size: 13px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+.ts-dropdown .dropdown-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--bs-border-color);
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: 13px;
+  outline: 0;
+  box-shadow: none;
+}
+.ts-dropdown .ts-dropdown-content { max-height: 240px; }
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .create { padding: 8px 12px; }
+.ts-dropdown .active,
+.ts-dropdown .active.create { background: var(--bs-secondary-bg); color: var(--bs-body-color); }
+.ts-dropdown .option.selected { font-weight: 600; }
+.ts-dropdown .optgroup::before { border-top-color: var(--bs-border-color); }
+.ts-dropdown .optgroup-header {
+  padding: 8px 12px 4px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-size: 12px;
+  font-weight: 500;
+}

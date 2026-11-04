@@ -9,11 +9,14 @@ import feather from 'feather-icons';
 import './auth/password-toggle';
 import './layout/sidebar';
 import './layout/navigation';
+import.meta.glob('./components/*.js', { eager: true });
 
 Alpine.plugin(collapse);
 
 window.Alpine = Alpine;
 
 Alpine.start();
+
+window.feather = feather;
 
 document.addEventListener('DOMContentLoaded', () => feather.replace());

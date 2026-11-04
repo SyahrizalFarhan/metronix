@@ -18,3 +18,5 @@
 - Sidebar 
 - Profile Picture
 - Navbar
+- Media Library
+- Avatar

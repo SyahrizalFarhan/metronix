@@ -39,3 +39,9 @@ Lihat folder `docs/`.
 
 
 ##  v1.0
+- Icon Hide and Show Password
+- Sidebar 
+- Profile Picture
+- Navbar
+- Media Library
+- Avatar
