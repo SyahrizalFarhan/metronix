@@ -40,7 +40,7 @@ class TransactionCategoryController extends Controller
         TransactionCategory::create([
             'name' => $data['name'],
             'type' => $data['type'],
-            'sort_order' => $data['sort_order'] ?? 100,
+            'sort_order' => $data['sort_order'] ?? $this->nextOrder($data['type']),
             'is_active' => true,
         ]);
 
@@ -66,11 +66,17 @@ class TransactionCategoryController extends Controller
     public function destroy(TransactionCategory $transactionCategory): RedirectResponse
     {
         $transactionCategory
-            ->forceFill(['slug' => Str::limit($transactionCategory->slug, 38, '').'-x'.$transactionCategory->getKey()])
+            ->forceFill(['slug' => Str::limit($transactionCategory->slug, 38, '') . '-x' . $transactionCategory->getKey()])
             ->save();
 
         $transactionCategory->delete();
 
         return back()->with('status', 'category-deleted');
+    }
+
+    /** Nomor urut berikutnya pada satu jenis: yang terbesar + 1 (mulai dari 1). */
+    private function nextOrder(string $type): int
+    {
+        return (int) TransactionCategory::query()->where('type', $type)->max('sort_order') + 1;
     }
 }

@@ -6,14 +6,16 @@
     Pemakaian : <x-form.input name="email" label="Email" type="email" :value="old('email')" required>
                     <x-slot:icon><i data-feather="mail"></i></x-slot:icon>   (opsional)
                 </x-form.input>
+    Halaman di dalam aplikasi: tambahkan wrapper-class="" supaya ukuran khusus halaman login
+    (kelas login-input) tidak ikut terpakai. Halaman login tidak perlu mengisinya.
     Atribut lain (value, placeholder, required, autocomplete, ...) diteruskan ke <input>.
 --}}
-@props(['name', 'label', 'type' => 'text', 'id' => null])
+@props(['name', 'label', 'type' => 'text', 'id' => null, 'wrapperClass' => 'login-input'])
 
 <div @if ($type === 'password') x-data="{ show: false, caps: false }" @pageshow.window="show = false" @endif>
     <label for="{{ $id ?? $name }}" class="form-label">{{ $label }}</label>
 
-    <div @class(['position-relative', 'login-input', 'has-icon' => isset($icon)])>
+    <div @class(['position-relative', $wrapperClass, 'has-icon' => isset($icon)])>
         @isset($icon)
             <span class="position-absolute top-50 start-0 translate-middle-y ms-3 text-body-secondary" aria-hidden="true">{{ $icon }}</span>
         @endisset

@@ -129,7 +129,7 @@
   white-space: nowrap;
 }
 .app-shell .table > tbody > tr:last-child > * { border-bottom-width: 0; }
-.app-shell .table-responsive { overflow-y: hidden; }
+.app-shell .table-responsive { overflow-y: hidden; }  /* wadah tabel tidak pernah menggulir vertikal */
 
 /* 8. Badge (dipakai oleh <x-tag>) dan alert */
 .app-shell .badge {
@@ -148,42 +148,5 @@
   line-height: 20px;
 }
 
-/* Ikon Feather di dalam tombol dan menu: 16px; ruangnya dipesan sebelum feather.replace() */
-.app-shell .btn .feather,
-.app-shell .dropdown-item .feather,
-.app-shell .btn i[data-feather],
-.app-shell .dropdown-item i[data-feather] {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-.app-shell .btn i[data-feather],
-.app-shell .dropdown-item i[data-feather] { display: inline-block; }
-/* Ikon Feather (<i data-feather>): 16px, warna mengikuti teks */
+/* 9. Ikon Feather (<i data-feather>): 16px, warna mengikuti teks */
 .app-shell .feather { width: 16px; height: 16px; flex-shrink: 0; }
-
-/* 9. Dropdown: <div class="dropdown"> + <div class="dropdown-menu"> */
-.app-shell .dropdown-menu {
-  --bs-dropdown-font-size: 13px;
-  --bs-dropdown-min-width: 180px;
-  --bs-dropdown-padding-x: 8px;
-  --bs-dropdown-padding-y: 8px;
-  --bs-dropdown-border-radius: var(--bs-border-radius-lg);
-  --bs-dropdown-inner-border-radius: calc(var(--bs-border-radius-lg) - 1px);
-  --bs-dropdown-bg: var(--bs-body-bg);
-  --bs-dropdown-color: var(--bs-body-color);
-  --bs-dropdown-border-color: var(--bs-border-color);
-  --bs-dropdown-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-  --bs-dropdown-link-color: var(--bs-body-color);
-  --bs-dropdown-link-hover-color: var(--bs-body-color);
-  --bs-dropdown-link-hover-bg: var(--bs-secondary-bg);
-  --bs-dropdown-link-active-color: var(--bs-body-color);
-  --bs-dropdown-link-active-bg: var(--bs-secondary-bg);
-  --bs-dropdown-item-padding-x: 12px;
-  --bs-dropdown-item-padding-y: 8px;
-  --bs-dropdown-item-border-radius: var(--bs-border-radius);
-  --bs-dropdown-header-color: var(--bs-secondary-color);
-  --bs-dropdown-header-padding-x: 12px;
-  --bs-dropdown-header-padding-y: 4px;
-}
-.app-shell .dropdown-header { font-size: 12px; line-height: 16px; font-weight: 500; padding-bottom: 8px; }

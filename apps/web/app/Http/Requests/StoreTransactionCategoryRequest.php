@@ -17,7 +17,8 @@ class StoreTransactionCategoryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:50', $this->uniqueName()],
             'type' => ['required', Rule::enum(TransactionType::class)],
-            'sort_order' => ['nullable', 'integer', 'between:0,65535'],
+            // 'sort_order' => ['nullable', 'integer', 'between:0,65535'],
+            'sort_order' => ['nullable', 'integer', 'between:1,65535', $this->uniqueOrder()],
         ];
     }
 
@@ -29,7 +30,7 @@ class StoreTransactionCategoryRequest extends FormRequest
             'type.required' => 'Jenis wajib dipilih.',
             'type.enum' => 'Jenis tidak valid.',
             'sort_order.integer' => 'Urutan harus berupa angka.',
-            'sort_order.between' => 'Urutan harus antara 0 dan 65535.',
+            'sort_order.between' => 'Urutan harus antara 1 dan 65535.',
         ];
     }
 
@@ -52,6 +53,25 @@ class StoreTransactionCategoryRequest extends FormRequest
 
             if ($exists) {
                 $fail('Nama kategori sudah dipakai.');
+            }
+        };
+    }
+
+
+    protected function uniqueOrder(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            $current = $this->route('transaction_category');
+            $type = $current?->type->value ?? $this->input('type');
+
+            $owner = TransactionCategory::query()
+                ->where('type', $type)
+                ->where('sort_order', (int) $value)
+                ->when($current, fn ($query) => $query->whereKeyNot($current->getKey()))
+                ->first(['name']);
+
+            if ($owner) {
+                $fail("Urutan {$value} sudah dipakai kategori \"{$owner->name}\" pada jenis yang sama.");
             }
         };
     }

@@ -22,7 +22,7 @@ class StoreTransactionRequest extends FormRequest
                 Rule::exists('transaction_categories', 'id')
                     ->whereNull('deleted_at')
                     ->where('type', $this->input('type'))
-                    ->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $this->route('transaction')?->category_id)),
+                    ->where(fn($query) => $query->where('is_active', true)->orWhere('id', $this->route('transaction')?->category_id)),
             ],
             'method' => ['required', Rule::enum(TransactionMethod::class)],
             'amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
@@ -46,5 +46,16 @@ class StoreTransactionRequest extends FormRequest
             'amount.min' => 'Jumlah minimal Rp 1.',
             'amount.max' => 'Jumlah terlalu besar.',
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $amount = trim((string) $this->input('amount'));
+
+        // Titik sebagai pemisah ribuan ("1.500.000") diterima; nilai lain dibiarkan
+        // agar validasi 'integer' menolaknya, bukan menebak desimal sebagai ribuan.
+        if (preg_match('/^\d{1,3}(\.\d{3})+$/', $amount)) {
+            $this->merge(['amount' => str_replace('.', '', $amount)]);
+        }
     }
 }

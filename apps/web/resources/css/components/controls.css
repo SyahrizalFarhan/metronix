@@ -1,3 +1,5 @@
+/* Kontrol bersama (dipakai lewat komponen Blade) */
+
 /* Segmented control: <x-segmented> */
 .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--bs-border-radius); background: var(--bs-secondary-bg); }
 .seg label { position: relative; margin: 0; }
@@ -20,12 +22,5 @@
   width: 36px;
 }
 
-.app-shell .btn-icon-danger {
-  --bs-btn-hover-color: var(--bs-danger-text-emphasis);
-  --bs-btn-hover-bg: var(--bs-danger-bg-subtle);
-}
-
-.confirm-dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; background: transparent; color: var(--bs-body-color); }
-.confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
-
+/* Latar belakang dialog konfirmasi (<dialog id="confirm-dialog"> di layouts/app) */
 dialog::backdrop { background: rgba(0, 0, 0, 0.4); }

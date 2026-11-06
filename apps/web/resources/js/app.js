@@ -5,7 +5,6 @@ import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import 'bootstrap';
 import feather from 'feather-icons';
-
 import './auth/password-toggle';
 import './layout/sidebar';
 import './layout/navigation';

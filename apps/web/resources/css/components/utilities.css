@@ -1,9 +1,10 @@
-/* Utilitas yang tidak ada di Bootstrap. Namanya mengikuti gaya Bootstrap, dipakai langsung di Blade. */
+/* Utilitas yang tidak ada di Bootstrap. Namanya mengikuti gaya Bootstrap dan dipakai langsung di Blade. */
 .text-xs { font-size: 12px !important; line-height: 16px !important; }
 .text-display { font-size: 24px !important; line-height: 32px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
 .text-body-2 { color: var(--app-text-2) !important; }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .gap-12 { gap: 12px !important; }
-.w-num { width: 96px !important; } /* lebar isian angka di dalam tabel */
-.w-select { width: 176px !important; }   /* lebar tetap select di toolbar */
+
+.w-num { width: 96px !important; }      /* lebar isian angka di dalam tabel */
+.w-select { width: 176px !important; }  /* lebar tetap select di toolbar */
 .mw-dialog { max-width: 420px !important; }

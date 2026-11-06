@@ -43,7 +43,7 @@ class TransactionCategory extends Model
 
     public function scopeOrdered(Builder $query): void
     {
-        $query->orderBy('sort_order')->orderBy('name');
+        $query->orderBy('type')->orderBy('sort_order')->orderBy('name');
     }
 
     /** Gaya tag di daftar: hijau untuk kategori pemasukan, selain itu netral. */
