@@ -43,11 +43,10 @@
             @endforeach
         </div>
 
-        <div class="card">
+        {{-- Daftar transaksi --}}
+        <x-data-table :paginator="$transactions" noun="transaksi" label="Daftar transaksi" x-data="selectAll">
 
-            {{-- Filter dan Page Length: GET, jadi bisa di-bookmark dan tombol Back berfungsi --}}
-            <form method="GET" action="{{ route('transactions.index') }}" role="search" x-data="autoSubmit"
-                  class="d-flex flex-wrap align-items-center gap-12 px-4 py-3 border-bottom">
+            <x-slot:filters>
                 <x-form.search name="q" label="Cari transaksi" :value="$filters['q']" maxlength="100"
                                placeholder="Cari deskripsi atau kode" />
 
@@ -66,78 +65,63 @@
                         <option value="{{ $method->value }}" @selected($filters['method'] === $method)>{{ $method->label() }}</option>
                     @endforeach
                 </select>
+            </x-slot:filters>
 
-                <div class="ms-auto d-flex align-items-center gap-12">
-                    @if ($uncategorizedCount > 0)
-                        <span class="text-xs text-body-secondary">{{ $uncategorizedCount }} belum dikategorikan</span>
-                    @endif
-                    <x-page-length :value="$pageLength" />
-                </div>
+            <x-slot:tools>
+                @if ($uncategorizedCount > 0)
+                    <span class="text-xs text-body-secondary">{{ $uncategorizedCount }} belum dikategorikan</span>
+                @endif
+            </x-slot:tools>
 
-                {{-- Cadangan tanpa JavaScript; tidak terlihat --}}
-                <button type="submit" class="visually-hidden">Terapkan filter</button>
-            </form>
+            <x-slot:head>
+                <th scope="col">
+                    <input type="checkbox" class="form-check-input" aria-label="Pilih semua"
+                           @change="toggle($event.target.checked)">
+                </th>
+                <th data-sort="transaction_date">Tanggal</th>
+                <th data-sort="description">Deskripsi</th>
+                <th>Kategori</th>
+                <th data-sort="method">Metode</th>
+                <th data-sort="amount" class="text-end">Jumlah</th>
+                <th><span class="visually-hidden">Aksi</span></th>
+            </x-slot:head>
 
-            <div class="table-responsive" x-data="selectAll">
-                <table class="table table-hover align-middle" aria-label="Daftar transaksi">
-                    <thead>
-                        <tr>
-                            <th scope="col">
-                                <input type="checkbox" class="form-check-input" aria-label="Pilih semua"
-                                       @change="toggle($event.target.checked)">
-                            </th>
-                            <th scope="col">Tanggal</th>
-                            <th scope="col">Deskripsi</th>
-                            <th scope="col">Kategori</th>
-                            <th scope="col">Metode</th>
-                            <th scope="col" class="text-end">Jumlah</th>
-                            <th scope="col"><span class="visually-hidden">Aksi</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($transactions as $trx)
-                            <tr>
-                                <td><input type="checkbox" class="form-check-input" aria-label="Pilih {{ $trx->description }}"></td>
-                                <td class="text-nowrap">{{ $trx->short_date }}</td>
-                                <td>
-                                    <div class="fw-medium">{{ $trx->description }}</div>
-                                    <div class="text-xs text-body-secondary">{{ $trx->code }}</div>
-                                </td>
-                                <td>
-                                    <x-tag :tone="$trx->category?->tone() ?? 'warn'">{{ $trx->category?->name ?? 'Belum dikategorikan' }}</x-tag>
-                                </td>
-                                <td><x-tag :tone="$trx->method->tone()">{{ $trx->method->label() }}</x-tag></td>
-                                <td @class(['text-end', 'tabular-nums', 'text-success-emphasis' => $trx->type === TransactionType::Income])>
-                                    {{ $trx->type->sign() }}{{ Rupiah::format($trx->amount) }}
-                                </td>
-                                <td class="text-end text-nowrap">
-                                    <a href="{{ route('transactions.edit', $trx) }}" class="btn btn-icon"
-                                       aria-label="Ubah {{ $trx->code }}"><i data-feather="edit"></i></a>
+            @foreach ($transactions as $trx)
+                <tr>
+                    <td><input type="checkbox" class="form-check-input" aria-label="Pilih {{ $trx->description }}"></td>
+                    <td class="text-nowrap">{{ $trx->short_date }}</td>
+                    <td>
+                        <div class="fw-medium">{{ $trx->description }}</div>
+                        <div class="text-xs text-body-secondary">{{ $trx->code }}</div>
+                    </td>
+                    <td>
+                        <x-tag :tone="$trx->category?->tone() ?? 'warn'">{{ $trx->category?->name ?? 'Belum dikategorikan' }}</x-tag>
+                    </td>
+                    <td><x-tag :tone="$trx->method->tone()">{{ $trx->method->label() }}</x-tag></td>
+                    <td @class(['text-end', 'tabular-nums', 'text-success-emphasis' => $trx->type === TransactionType::Income])>
+                        {{ $trx->type->sign() }}{{ Rupiah::format($trx->amount) }}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ route('transactions.edit', $trx) }}" class="btn btn-icon"
+                           aria-label="Ubah {{ $trx->code }}"><i data-feather="edit"></i></a>
 
-                                    <form method="POST" action="{{ route('transactions.destroy', $trx) }}" class="d-inline"
-                                          x-data x-confirm="@js(['title' => 'Hapus transaksi?', 'message' => "Transaksi {$trx->code} ({$trx->description}) akan dihapus. Datanya tetap tersimpan di database."])">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-icon text-danger"
-                                                aria-label="Hapus {{ $trx->code }}"><i data-feather="trash-2"></i></button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="text-center text-body-secondary py-5">
-                                    {{ $hasFilter ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi.' }}
-                                    @if ($hasFilter)
-                                        <a href="{{ route('transactions.index') }}" class="link-primary">Reset filter</a>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                        <form method="POST" action="{{ route('transactions.destroy', $trx) }}" class="d-inline"
+                              x-data x-confirm="@js(['title' => 'Hapus transaksi?', 'message' => "Transaksi {$trx->code} ({$trx->description}) akan dihapus. Datanya tetap tersimpan di database."])">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-icon text-danger"
+                                    aria-label="Hapus {{ $trx->code }}"><i data-feather="trash-2"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
 
-            <x-pager :paginator="$transactions" noun="transaksi" />
-        </div>
+            <x-slot:empty>
+                {{ $hasFilter ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi.' }}
+                @if ($hasFilter)
+                    <a href="{{ route('transactions.index') }}" class="link-primary">Reset filter</a>
+                @endif
+            </x-slot:empty>
+        </x-data-table>
     </div>
 </x-app-layout>

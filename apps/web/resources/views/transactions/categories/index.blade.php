@@ -2,6 +2,11 @@
 
 <x-app-layout>
     @php
+        $hasFilter = filled(array_filter($filters));
+        $typeOptions =
+            ['' => 'Semua'] +
+            collect(TransactionType::cases())->mapWithKeys(fn(TransactionType $t) => [$t->value => $t->label()])->all();
+
         $notice =
             [
                 'category-created' => 'Kategori ditambahkan.',
@@ -67,107 +72,99 @@
         </form>
 
         {{-- Daftar kategori --}}
-        <div class="card">
+        <x-data-table :paginator="$categories" noun="kategori" label="Daftar kategori transaksi">
 
-            <form method="GET" action="{{ route('transactions.categories.index') }}"
-                class="d-flex justify-content-end px-4 py-3 border-bottom">
-                <x-page-length :value="$pageLength" />
-            </form>
+            {{-- Filter: tambah kontrol lain di sini; name-nya dibaca di filters() pada controller --}}
+            <x-slot:filters>
+                <x-form.search name="q" label="Cari kategori" :value="$filters['q']" maxlength="50"
+                    placeholder="Cari nama kategori" />
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle" aria-label="Daftar kategori transaksi">
-                    <thead>
-                        <tr>
-                            <th scope="col">Nama</th>
-                            <th scope="col">Jenis</th>
-                            <th scope="col" class="text-end">Urutan</th>
-                            <th scope="col" class="text-end">Dipakai</th>
-                            <th scope="col">Status</th>
-                            <th scope="col"><span class="visually-hidden">Aksi</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($categories as $category)
-                            <tr x-data="inlineEdit" @keydown.escape="cancel()">
-                                <td>
-                                    <span x-show="!editing" class="fw-medium">{{ $category->name }}</span>
-                                    <input x-show="editing" x-cloak type="text" name="name"
-                                        form="edit-{{ $category->id }}" value="{{ $category->name }}" maxlength="50"
-                                        required class="form-control" aria-label="Nama kategori {{ $category->name }}">
-                                </td>
+                <x-segmented name="type" label="Jenis transaksi" :options="$typeOptions" :value="$filters['type']?->value" />
+            </x-slot:filters>
 
-                                <td><x-tag :tone="$category->type->tone()">{{ $category->type->label() }}</x-tag></td>
+            {{-- data-sort = nama kolom di daftar putih DataTable::paginate() pada controller --}}
+            <x-slot:head>
+                <th data-sort="name">Nama</th>
+                <th data-sort="type">Jenis</th>
+                <th data-sort="sort_order" class="text-end">Urutan</th>
+                <th data-sort="transactions_count" class="text-end">Dipakai</th>
+                <th data-sort="is_active">Status</th>
+                <th><span class="visually-hidden">Aksi</span></th>
+            </x-slot:head>
 
-                                <td class="text-end tabular-nums">
-                                    <span x-show="!editing">{{ $category->sort_order }}</span>
-                                    <input x-show="editing" x-cloak type="number" name="sort_order"
-                                        form="edit-{{ $category->id }}" value="{{ $category->sort_order }}"
-                                        min="1" max="65535" class="form-control text-end w-num ms-auto"
-                                        aria-label="Urutan {{ $category->name }}">
-                                </td>
+            @foreach ($categories as $category)
+                <tr x-data="inlineEdit" @keydown.escape="cancel()">
+                    <td>
+                        <span x-show="!editing" class="fw-medium">{{ $category->name }}</span>
+                        <input x-show="editing" x-cloak type="text" name="name" form="edit-{{ $category->id }}"
+                            value="{{ $category->name }}" maxlength="50" required class="form-control"
+                            aria-label="Nama kategori {{ $category->name }}">
+                    </td>
 
-                                <td class="text-end tabular-nums">{{ $category->transactions_count }}</td>
+                    <td><x-tag :tone="$category->type->tone()">{{ $category->type->label() }}</x-tag></td>
 
-                                <td>
-                                    <x-tag :tone="$category->is_active ? 'pri' : 'line'" x-show="!editing">
-                                        {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
-                                    </x-tag>
-                                    <span x-show="editing" x-cloak>
-                                        <label class="d-inline-flex align-items-center gap-2 mb-0">
-                                            <input type="checkbox" class="form-check-input" name="is_active"
-                                                value="1" form="edit-{{ $category->id }}"
-                                                @checked($category->is_active)>
-                                            Aktif
-                                        </label>
-                                    </span>
-                                </td>
+                    <td class="text-end tabular-nums">
+                        <span x-show="!editing">{{ $category->sort_order }}</span>
+                        <input x-show="editing" x-cloak type="number" name="sort_order"
+                            form="edit-{{ $category->id }}" value="{{ $category->sort_order }}" min="1"
+                            max="65535" class="form-control text-end w-num ms-auto"
+                            aria-label="Urutan {{ $category->name }}">
+                    </td>
 
-                                <td class="text-end text-nowrap">
-                                    {{-- Mode lihat: ubah di baris dan hapus --}}
-                                    <span x-show="!editing">
-                                        <button type="button" class="btn btn-icon" @click="start()"
-                                            aria-label="Ubah kategori {{ $category->name }}"><i
-                                                data-feather="edit"></i></button>
+                    <td class="text-end tabular-nums">{{ $category->transactions_count }}</td>
 
-                                        <form method="POST"
-                                            action="{{ route('transactions.categories.destroy', $category) }}"
-                                            class="d-inline" x-data x-confirm="@js(['title' => 'Hapus kategori?', 'message' => "Kategori {$category->name} akan dihapus. Transaksi lama tetap menampilkan kategori ini."])">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-icon text-danger"
-                                                aria-label="Hapus kategori {{ $category->name }}"><i
-                                                    data-feather="trash-2"></i></button>
-                                        </form>
-                                    </span>
+                    <td>
+                        <x-tag :tone="$category->is_active ? 'pri' : 'line'" x-show="!editing">
+                            {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </x-tag>
+                        <span x-show="editing" x-cloak>
+                            <label class="d-inline-flex align-items-center gap-2 mb-0">
+                                <input type="checkbox" class="form-check-input" name="is_active" value="1"
+                                    form="edit-{{ $category->id }}" @checked($category->is_active)>
+                                Aktif
+                            </label>
+                        </span>
+                    </td>
 
-                                    {{-- Mode ubah --}}
-                                    <span x-show="editing" x-cloak>
-                                        <x-form.submit form="edit-{{ $category->id }}">Simpan</x-form.submit>
-                                        <button type="button" class="btn btn-outline-secondary"
-                                            @click="cancel()">Batal</button>
-                                    </span>
+                    <td class="text-end text-nowrap">
+                        {{-- Mode lihat: ubah di baris dan hapus --}}
+                        <span x-show="!editing">
+                            <button type="button" class="btn btn-icon" @click="start()"
+                                aria-label="Ubah kategori {{ $category->name }}"><i data-feather="edit"></i></button>
 
-                                    {{-- Form kosong yang tersembunyi; input di baris menyatu lewat atribut form="..." --}}
-                                    <form x-ref="form" id="edit-{{ $category->id }}" method="POST" hidden
-                                        action="{{ route('transactions.categories.update', $category) }}"
-                                        @submit="loading = true">
-                                        @csrf
-                                        @method('PATCH')
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center text-body-secondary py-5">
-                                    Belum ada kategori. Tambahkan kategori pertama di atas.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                            <form method="POST" action="{{ route('transactions.categories.destroy', $category) }}"
+                                class="d-inline" x-data x-confirm="@js(['title' => 'Hapus kategori?', 'message' => "Kategori {$category->name} akan dihapus. Transaksi lama tetap menampilkan kategori ini."])">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-icon text-danger"
+                                    aria-label="Hapus kategori {{ $category->name }}"><i
+                                        data-feather="trash-2"></i></button>
+                            </form>
+                        </span>
 
-            <x-pager :paginator="$categories" noun="kategori" />
-        </div>
+                        {{-- Mode ubah --}}
+                        <span x-show="editing" x-cloak>
+                            <x-form.submit form="edit-{{ $category->id }}">Simpan</x-form.submit>
+                            <button type="button" class="btn btn-outline-secondary" @click="cancel()">Batal</button>
+                        </span>
+
+                        {{-- Form kosong yang tersembunyi; input di baris menyatu lewat atribut form="..." --}}
+                        <form x-ref="form" id="edit-{{ $category->id }}" method="POST" hidden
+                            action="{{ route('transactions.categories.update', $category) }}"
+                            @submit="loading = true">
+                            @csrf
+                            @method('PATCH')
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+
+            <x-slot:empty>
+                {{ $hasFilter ? 'Tidak ada kategori yang cocok dengan filter.' : 'Belum ada kategori. Tambahkan kategori pertama di atas.' }}
+                @if ($hasFilter)
+                    <a href="{{ route('transactions.categories.index') }}" class="link-primary">Reset filter</a>
+                @endif
+            </x-slot:empty>
+        </x-data-table>
     </div>
 </x-app-layout>

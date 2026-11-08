@@ -1,0 +1,72 @@
+/* Komponen x-data-table: pager gaya "pil lembut biru".
+   Memakai variabel Bootstrap 5.3, jadi warna mengikuti tema (termasuk mode gelap). */
+
+.dt-pager {
+    --bs-border-width: 0;
+    --bs-pagination-padding-x: 0.75rem;
+    --bs-pagination-padding-y: 0;
+    --bs-pagination-font-size: 0.875rem;
+    --bs-pagination-border-width: 0;
+    --bs-pagination-border-radius: 0.5625rem;
+    --bs-pagination-color: var(--bs-secondary-color);
+    --bs-pagination-bg: transparent;
+    --bs-pagination-hover-color: var(--bs-emphasis-color);
+    --bs-pagination-hover-bg: var(--bs-tertiary-bg);
+    --bs-pagination-focus-color: var(--bs-emphasis-color);
+    --bs-pagination-focus-bg: var(--bs-tertiary-bg);
+    --bs-pagination-focus-box-shadow: none;
+    --bs-pagination-active-color: var(--bs-primary-text-emphasis);
+    --bs-pagination-active-bg: var(--bs-primary-bg-subtle);
+    --bs-pagination-disabled-color: var(--bs-secondary-color);
+    --bs-pagination-disabled-bg: transparent;
+
+    gap: 0.25rem;
+}
+
+.dt-pager .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--bs-pagination-border-radius); /* Bootstrap hanya membulatkan item pertama dan terakhir */
+}
+
+.dt-pager .page-item.active .page-link {
+    font-weight: 500;
+}
+
+/* Sebelumnya / Berikutnya yang nonaktif diredupkan */
+.dt-pager .dt-pager-nav.disabled {
+    opacity: 0.5;
+}
+
+/* Ikon Feather di pager: perkecil dari 24px bawaan */
+.dt-pager .feather {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+}
+
+/* Ikon urut di header: arrow-up dan arrow-down Feather berdampingan */
+.dt-sort {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+}
+
+.dt-sort .feather {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    stroke-width: 2.25;
+    opacity: 0.35;
+}
+
+.dt-sort .feather + .feather {
+    margin-left: -0.125rem; /* rapatkan kedua panah */
+}
+
+.dt-sort .feather.on {
+    opacity: 1;
+}

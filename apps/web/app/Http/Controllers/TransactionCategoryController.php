@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
 use App\Http\Requests\StoreTransactionCategoryRequest;
 use App\Http\Requests\UpdateTransactionCategoryRequest;
 use App\Models\TransactionCategory;
-use App\Support\PageLength;
+use App\Support\DataTable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -15,21 +16,25 @@ class TransactionCategoryController extends Controller
 {
     public function index(Request $request): View|RedirectResponse
     {
-        $pageLength = PageLength::resolve($request);
+        $query = TransactionCategory::query()
+            ->filter($filters = $this->filters($request))
+            ->withCount('transactions');
 
-        $categories = TransactionCategory::query()
-            ->ordered()
-            ->withCount('transactions')
-            ->paginate($pageLength)
-            ->withQueryString();
+        $categories = DataTable::paginate(
+            $query,
+            $request,
+            ['name', 'type', 'sort_order', 'transactions_count', 'is_active'], // daftar putih kolom urut
+            fn ($q) => $q->ordered(), // urutan bawaan: per jenis, lalu nomor urut
+        );
 
+        // Halaman di luar jangkauan (mis. setelah menghapus baris terakhir): pindah ke halaman terakhir
         if ($categories->isEmpty() && $categories->currentPage() > 1) {
             return redirect()->route('transactions.categories.index', [...$request->query(), 'page' => $categories->lastPage()]);
         }
 
         return view('transactions.categories.index', [
             'categories' => $categories,
-            'pageLength' => $pageLength,
+            'filters' => $filters,
         ]);
     }
 
@@ -62,6 +67,7 @@ class TransactionCategoryController extends Controller
      * Soft delete. Transaksi lama tetap menampilkan nama kategori ini (relasi withTrashed).
      * Indeks unik slug tetap menghitung baris yang di-soft-delete, jadi slug dilepas dulu
      * agar nama yang sama bisa dibuat lagi. Batas 38 karakter menjaga slug tetap muat di kolom (50).
+     * Nomor urut tidak perlu dilepas: validasi dan nextOrder mengabaikan baris yang sudah dihapus.
      */
     public function destroy(TransactionCategory $transactionCategory): RedirectResponse
     {
@@ -72,6 +78,18 @@ class TransactionCategoryController extends Controller
         $transactionCategory->delete();
 
         return back()->with('status', 'category-deleted');
+    }
+
+    /**
+     * enum() menghasilkan null untuk nilai kosong atau tidak dikenal, jadi query string yang
+     * salah diabaikan (tanpa redirect error).
+     */
+    private function filters(Request $request): array
+    {
+        return [
+            'q' => $request->string('q')->trim()->limit(50, '')->toString(),
+            'type' => $request->enum('type', TransactionType::class),
+        ];
     }
 
     /** Nomor urut berikutnya pada satu jenis: yang terbesar + 1 (mulai dari 1). */

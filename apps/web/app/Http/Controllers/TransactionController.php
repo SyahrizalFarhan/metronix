@@ -8,7 +8,7 @@ use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
 use App\Models\TransactionCategory;
 use App\Models\User;
-use App\Support\PageLength;
+use App\Support\DataTable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,16 +20,18 @@ class TransactionController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
-        $pageLength = PageLength::resolve($request);
 
-        $transactions = Transaction::query()
+        $query = Transaction::query()
             ->createdBy($user)
             ->with('category:id,name,type')
-            ->filter($filters = $this->filters($request))
-            ->latest('transaction_date')
-            ->latest('id')
-            ->paginate($pageLength)
-            ->withQueryString();
+            ->filter($filters = $this->filters($request));
+
+        $transactions = DataTable::paginate(
+            $query,
+            $request,
+            ['transaction_date', 'description', 'method', 'amount'], // daftar putih kolom urut
+            fn ($q) => $q->latest('transaction_date')->latest('id'), // urutan bawaan
+        );
 
         // Halaman di luar jangkauan (mis. setelah menghapus baris terakhir): pindah ke halaman terakhir
         if ($transactions->isEmpty() && $transactions->currentPage() > 1) {
@@ -39,7 +41,6 @@ class TransactionController extends Controller
         return view('transactions.index', [
             'transactions' => $transactions,
             'filters' => $filters,
-            'pageLength' => $pageLength,
             'categories' => TransactionCategory::query()->active()->ordered()->get(['id', 'name', 'slug', 'type']),
             'summary' => $this->monthlySummary($user),
             'uncategorizedCount' => Transaction::createdBy($user)->whereNull('category_id')->count(),

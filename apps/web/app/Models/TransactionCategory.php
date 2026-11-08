@@ -46,6 +46,17 @@ class TransactionCategory extends Model
         $query->orderBy('type')->orderBy('sort_order')->orderBy('name');
     }
 
+    /** Filter daftar kategori: q (nama), type. Nilai kosong diabaikan. */
+    public function scopeFilter(Builder $query, array $filters): void
+    {
+        $query
+            ->when($filters['q'] ?? null, function (Builder $q, string $term) {
+                $like = '%' . addcslashes($term, '\\%_') . '%';
+                $q->where('name', 'like', $like);
+            })
+            ->when($filters['type'] ?? null, fn(Builder $q, TransactionType $type) => $q->where('type', $type));
+    }
+
     /** Gaya tag di daftar: hijau untuk kategori pemasukan, selain itu netral. */
     public function tone(): string
     {
