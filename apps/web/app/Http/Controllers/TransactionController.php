@@ -11,9 +11,9 @@ use App\Models\User;
 use App\Support\DataTable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\WalletBalance;
 
 class TransactionController extends Controller
 {
@@ -30,7 +30,7 @@ class TransactionController extends Controller
             $query,
             $request,
             ['transaction_date', 'description', 'method', 'amount'], // daftar putih kolom urut
-            fn ($q) => $q->latest('transaction_date')->latest('id'), // urutan bawaan
+            fn($q) => $q->latest('transaction_date')->latest('id'), // urutan bawaan
         );
 
         // Halaman di luar jangkauan (mis. setelah menghapus baris terakhir): pindah ke halaman terakhir
@@ -63,7 +63,6 @@ class TransactionController extends Controller
 
     public function edit(Transaction $transaction): View
     {
-        Gate::authorize('update', $transaction);
 
         return view('transactions.edit', [
             'transaction' => $transaction,
@@ -74,7 +73,6 @@ class TransactionController extends Controller
     /** Aturan validasi sama dengan store, jadi memakai request yang sama. */
     public function update(StoreTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
-        Gate::authorize('update', $transaction);
 
         $transaction->update($request->validated());
 
@@ -83,10 +81,22 @@ class TransactionController extends Controller
             ->with('code', $transaction->code);
     }
 
-    /** Soft delete: baris tetap ada di database dengan deleted_at terisi. */
-    public function destroy(Transaction $transaction): RedirectResponse
+    /** Soft delete: baris tetap ada di database, lengkap dengan deleted_at dan deleted_by. */
+    public function destroy(Request $request, Transaction $transaction): RedirectResponse
     {
-        Gate::authorize('delete', $transaction);
+        // Menghapus uang masuk tunai (tarik tunai atau pemasukan Langsung) bisa membuat saldo minus
+        if (WalletBalance::isInflow($transaction)) {
+            $shortfall = WalletBalance::shortfall(
+                $transaction->creator ?? $request->user(),
+                excludeTransactionId: $transaction->getKey(),
+            );
+
+            if ($shortfall) {
+                return back()->withErrors([
+                    'transaction' => 'Transaksi tidak bisa dihapus karena uangnya sudah terpakai. ' . WalletBalance::message($shortfall),
+                ]);
+            }
+        }
 
         $transaction->delete();
 
@@ -125,7 +135,7 @@ class TransactionController extends Controller
             }
 
             fclose($out);
-        }, 'transaksi-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'transaksi-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Kategori aktif untuk form catat dan ubah. */
@@ -155,6 +165,7 @@ class TransactionController extends Controller
     {
         $totals = Transaction::query()
             ->createdBy($user)
+            ->whereDoesntHave('category', fn($query) => $query->whereRaw('LOWER(TRIM(name)) = ?', [WalletBalance::WITHDRAWAL_NAME]))
             ->whereBetween('transaction_date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
             ->selectRaw('type, SUM(amount) AS total')
             ->groupBy('type')
@@ -169,6 +180,6 @@ class TransactionController extends Controller
     /** Cegah injeksi rumus di Excel: teks yang diawali = + - @ diberi tanda kutip di depannya. */
     private function csvSafe(string $value): string
     {
-        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
+        return preg_match('/^[=+\-@\t\r]/', $value) ? "'" . $value : $value;
     }
 }

@@ -6,6 +6,9 @@ use App\Enums\TransactionMethod;
 use App\Enums\TransactionType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Support\WalletBalance;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Validator;
 
 class StoreTransactionRequest extends FormRequest
 {
@@ -45,6 +48,40 @@ class StoreTransactionRequest extends FormRequest
             'amount.integer' => 'Jumlah harus berupa angka bulat tanpa titik atau koma.',
             'amount.min' => 'Jumlah minimal Rp 1.',
             'amount.max' => 'Jumlah terlalu besar.',
+        ];
+    }
+
+    /** Saldo tunai tidak boleh minus di titik mana pun (lihat WalletBalance). */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $current = $this->route('transaction'); // null saat mencatat baru
+                $owner = $current?->creator ?? $this->user();
+
+                $entry = WalletBalance::proposedEntry(
+                    Carbon::parse($this->input('transaction_date'))->toDateString(),
+                    (string) $this->input('type'),
+                    (string) $this->input('method'),
+                    $this->filled('category_id') ? $this->integer('category_id') : null,
+                    $this->integer('amount'),
+                );
+
+                // Tidak menyentuh uang tunai, baik sebelum maupun sesudah perubahan: tidak perlu dicek
+                if ($entry === null && ! ($current && WalletBalance::touchesCash($current))) {
+                    return;
+                }
+
+                $shortfall = WalletBalance::shortfall($owner, $entry ? [$entry] : [], excludeTransactionId: $current?->getKey());
+
+                if ($shortfall) {
+                    $validator->errors()->add('amount', WalletBalance::message($shortfall));
+                }
+            },
         ];
     }
 

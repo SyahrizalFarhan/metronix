@@ -7,6 +7,7 @@ use App\Http\Requests\StoreTransactionCategoryRequest;
 use App\Http\Requests\UpdateTransactionCategoryRequest;
 use App\Models\TransactionCategory;
 use App\Support\DataTable;
+use App\Support\WalletBalance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ class TransactionCategoryController extends Controller
             $query,
             $request,
             ['name', 'type', 'sort_order', 'transactions_count', 'is_active'], // daftar putih kolom urut
-            fn ($q) => $q->ordered(), // urutan bawaan: per jenis, lalu nomor urut
+            fn($q) => $q->ordered(), // urutan bawaan: per jenis, lalu nomor urut
         );
 
         // Halaman di luar jangkauan (mis. setelah menghapus baris terakhir): pindah ke halaman terakhir
@@ -71,6 +72,10 @@ class TransactionCategoryController extends Controller
      */
     public function destroy(TransactionCategory $transactionCategory): RedirectResponse
     {
+        if (in_array(mb_strtolower(trim($transactionCategory->name)), [WalletBalance::WITHDRAWAL_NAME, WalletBalance::ADMIN_FEE_NAME], true)) {
+            return back()->withErrors(['category' => 'Kategori ini dipakai oleh fitur Dompet dan tidak bisa dihapus. Nonaktifkan saja bila tidak diperlukan.'], 'update');
+        }
+
         $transactionCategory
             ->forceFill(['slug' => Str::limit($transactionCategory->slug, 38, '') . '-x' . $transactionCategory->getKey()])
             ->save();

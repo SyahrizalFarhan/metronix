@@ -9,11 +9,17 @@
     Halaman di dalam aplikasi: tambahkan wrapper-class="" supaya ukuran khusus halaman login
     (kelas login-input) tidak ikut terpakai. Halaman login tidak perlu mengisinya.
     Atribut lain (value, placeholder, required, autocomplete, ...) diteruskan ke <input>.
+    Di dalam tabel/baris : tambahkan :hide-label="true" (label disembunyikan secara visual, tetap terbaca pembaca layar).
+    Nama berformat array ("items[3][amount]") otomatis dicocokkan ke kunci kesalahan "items.3.amount".
 --}}
-@props(['name', 'label', 'type' => 'text', 'id' => null, 'wrapperClass' => 'login-input'])
+@props(['name', 'label', 'type' => 'text', 'id' => null, 'wrapperClass' => 'login-input', 'hideLabel' => false])
+
+@php
+    $errorKey = rtrim(str_replace(['][', '[', ']'], ['.', '.', ''], $name), '.');
+@endphp
 
 <div @if ($type === 'password') x-data="{ show: false, caps: false }" @pageshow.window="show = false" @endif>
-    <label for="{{ $id ?? $name }}" class="form-label">{{ $label }}</label>
+    <label for="{{ $id ?? $name }}" @class(['form-label', 'visually-hidden' => $hideLabel])>{{ $label }}</label>
 
     <div @class(['position-relative', $wrapperClass, 'has-icon' => isset($icon)])>
         @isset($icon)
@@ -30,7 +36,7 @@
                @else
                    type="{{ $type }}"
                @endif
-               {{ $attributes->class(['form-control', 'is-invalid' => $errors->has($name)]) }}>
+               {{ $attributes->class(['form-control', 'is-invalid' => $errors->has($errorKey)]) }}>
 
         @if ($type === 'password')
             {{-- Label statis + aria-pressed: pembaca layar tidak mendengar dua perubahan sekaligus --}}
@@ -49,7 +55,7 @@
         <div x-show="caps" x-cloak class="form-text text-warning-emphasis" role="status">Caps Lock sedang aktif.</div>
     @endif
 
-    @error($name)
+    @error($errorKey)
         <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
     @enderror
 </div>

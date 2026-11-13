@@ -4,6 +4,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionCategoryController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\CashExpenseController;
+use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -73,6 +75,23 @@ Route::middleware(['auth', 'verified'])
         // Wildcard (aktifkan nanti, letakkan paling bawah):
         // Route::get('{transaction}', [TransactionController::class, 'show'])->name('show');
     });
+
+
+    /*
+|--------------------------------------------------------------------------
+| Dompet (uang tunai)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'verified'])
+    ->prefix('wallet')->name('wallet.')
+    ->group(function () {
+        Route::get('/', [WalletController::class, 'index'])->name('index');
+        Route::post('withdrawals', [WalletController::class, 'withdraw'])->name('withdrawals.store');
+
+        Route::get('cash-expenses/create', [CashExpenseController::class, 'create'])->name('cash-expenses.create');
+        Route::post('cash-expenses', [CashExpenseController::class, 'store'])->name('cash-expenses.store');
+    });
+
 
 
 require __DIR__ . '/auth.php';

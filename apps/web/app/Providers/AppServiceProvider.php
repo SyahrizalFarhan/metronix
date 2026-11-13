@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,10 +28,11 @@ class AppServiceProvider extends ServiceProvider
         // Kolom standar setiap tabel domain: $table->auditColumns();
         Blueprint::macro('auditColumns', function () {
             /** @var Blueprint $this */
-            $this->timestamps();                                                          
+            $this->timestamps();
             $this->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $this->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
-            $this->softDeletes();                                                         
+            $this->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $this->softDeletes();
         });
     }
 }

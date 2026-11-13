@@ -29,6 +29,9 @@
         @if ($notice)
             <x-alert type="success">Transaksi <strong>{{ session('code') }}</strong> {{ $notice }}</x-alert>
         @endif
+            @if ($errors->has('transaction'))
+            <x-alert type="danger">{{ $errors->first('transaction') }}</x-alert>
+        @endif
 
         {{-- Ringkasan bulan berjalan --}}
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
