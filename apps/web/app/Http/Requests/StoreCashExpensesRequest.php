@@ -31,7 +31,8 @@ class StoreCashExpensesRequest extends FormRequest
                     ->whereNull('deleted_at')
                     ->where('type', TransactionType::Expense->value)
                     ->where('is_active', true)
-                    ->where(fn($query) => $query->whereRaw('LOWER(TRIM(name)) != ?', [WalletBalance::WITHDRAWAL_NAME])),
+                    // tarik tunai bukan pengeluaran tunai (dikenali dari nama, tanpa membedakan huruf besar/kecil)
+                    ->where(fn ($query) => $query->whereRaw('LOWER(TRIM(name)) <> ?', [WalletBalance::WITHDRAWAL_NAME])),
             ],
             'items.*.amount' => ['required', 'integer', 'min:1', 'max:999999999999'],
         ];
@@ -59,9 +60,9 @@ class StoreCashExpensesRequest extends FormRequest
     {
         // Baris yang deskripsi dan jumlahnya sama-sama kosong dibuang; kunci baris dipertahankan
         $items = collect($this->input('items', []))
-            ->filter(fn($item) => is_array($item))
-            ->map(fn(array $item) => [...$item, 'amount' => Rupiah::normalize($item['amount'] ?? null)])
-            ->reject(fn(array $item) => blank($item['description'] ?? null) && blank($item['amount'] ?? null))
+            ->filter(fn ($item) => is_array($item))
+            ->map(fn (array $item) => [...$item, 'amount' => Rupiah::normalize($item['amount'] ?? null)])
+            ->reject(fn (array $item) => blank($item['description'] ?? null) && blank($item['amount'] ?? null))
             ->all();
 
         $this->merge(['items' => $items]);
@@ -78,9 +79,10 @@ class StoreCashExpensesRequest extends FormRequest
                 $date = Carbon::parse($this->input('transaction_date'))->toDateString();
                 $extra = [];
 
-                // Tambahkan baris satu per satu, berhenti di baris pertama yang membuat saldo minus
+                // Tambahkan baris satu per satu, berhenti di baris pertama yang membuat saldo tunai minus
                 foreach ($this->input('items') as $key => $item) {
                     $extra[] = WalletBalance::proposedEntry(
+                        TransactionMethod::Cash,
                         $date,
                         TransactionType::Expense->value,
                         TransactionMethod::Cash->value,
@@ -90,7 +92,7 @@ class StoreCashExpensesRequest extends FormRequest
 
                     if ($shortfall = WalletBalance::shortfall($this->user(), $extra)) {
                         $validator->errors()->add("items.{$key}.amount", 'Saldo tunai tidak cukup untuk baris ini.');
-                        $validator->errors()->add('items', 'Pengeluaran belum disimpan. ' . WalletBalance::message($shortfall));
+                        $validator->errors()->add('items', 'Pengeluaran belum disimpan. '.WalletBalance::message($shortfall));
 
                         return;
                     }

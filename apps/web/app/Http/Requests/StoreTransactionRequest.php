@@ -51,7 +51,7 @@ class StoreTransactionRequest extends FormRequest
         ];
     }
 
-    /** Saldo tunai tidak boleh minus di titik mana pun (lihat WalletBalance). */
+    /** Saldo tunai dan recehan tidak boleh minus di titik mana pun (lihat WalletBalance). */
     public function after(): array
     {
         return [
@@ -62,21 +62,31 @@ class StoreTransactionRequest extends FormRequest
 
                 $current = $this->route('transaction'); // null saat mencatat baru
                 $owner = $current?->creator ?? $this->user();
+                $date = Carbon::parse($this->input('transaction_date'))->toDateString();
 
-                $entry = WalletBalance::proposedEntry(
-                    Carbon::parse($this->input('transaction_date'))->toDateString(),
-                    (string) $this->input('type'),
-                    (string) $this->input('method'),
-                    $this->filled('category_id') ? $this->integer('category_id') : null,
-                    $this->integer('amount'),
-                );
+                // Dampak transaksi yang akan disimpan, per dompet
+                $extra = [];
+                foreach (WalletBalance::wallets() as $wallet) {
+                    $entry = WalletBalance::proposedEntry(
+                        $wallet,
+                        $date,
+                        (string) $this->input('type'),
+                        (string) $this->input('method'),
+                        $this->filled('category_id') ? $this->integer('category_id') : null,
+                        $this->integer('amount'),
+                    );
 
-                // Tidak menyentuh uang tunai, baik sebelum maupun sesudah perubahan: tidak perlu dicek
-                if ($entry === null && ! ($current && WalletBalance::touchesCash($current))) {
+                    if ($entry) {
+                        $extra[$wallet->value] = [$entry];
+                    }
+                }
+
+                // Tidak menyentuh dompet mana pun, baik sebelum maupun sesudah perubahan: tidak perlu dicek
+                if ($extra === [] && ! ($current && WalletBalance::touchesAny($current))) {
                     return;
                 }
 
-                $shortfall = WalletBalance::shortfall($owner, $entry ? [$entry] : [], excludeTransactionId: $current?->getKey());
+                $shortfall = WalletBalance::shortfallAll($owner, $extra, $current?->getKey());
 
                 if ($shortfall) {
                     $validator->errors()->add('amount', WalletBalance::message($shortfall));

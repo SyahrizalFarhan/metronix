@@ -1,17 +1,14 @@
 @use('App\Support\Rupiah')
 
 <x-app-layout>
-    @php
-        $hasFilter = filled(array_filter($filters));
-        $lastLabel = $lastDate
-            ? 'Per ' . \Illuminate\Support\Carbon::parse($lastDate)->locale('id')->translatedFormat('j F Y')
-            : 'Belum ada penarikan';
-    @endphp
 
     <div class="d-flex flex-column gap-4">
 
         <x-page-header breadcrumb="Keuangan / Dompet" title="Dompet" subtitle="Saldo uang tunai dan riwayat penarikan">
             <x-slot:actions>
+                <a href="{{ route('wallet.coins.index') }}" class="btn btn-outline-secondary">
+                    <i data-feather="archive"></i> Tabungan recehan
+                </a>
                 @if ($hasCash)
                     <a href="{{ route('wallet.cash-expenses.create') }}" class="btn btn-outline-secondary">
                         <i data-feather="plus"></i> Catat pengeluaran tunai
@@ -36,11 +33,15 @@
             <x-alert type="success">{{ session('count') }} pengeluaran tunai dicatat.</x-alert>
         @elseif (session('status') === 'transaction-deleted')
             <x-alert type="success">Transaksi <strong>{{ session('code') }}</strong> dihapus.</x-alert>
+        @elseif (session('status') === 'transfer-deleted')
+            <x-alert type="success">Setoran dihapus.</x-alert>
         @endif
 
-        @if ($errors->has('transaction'))
-            <x-alert type="danger">{{ $errors->first('transaction') }}</x-alert>
-        @endif
+        @foreach (['transaction', 'transfer'] as $key)
+            @if ($errors->has($key))
+                <x-alert type="danger">{{ $errors->first($key) }}</x-alert>
+            @endif
+        @endforeach
 
         @unless ($hasCash)
             <div class="alert alert-info mb-0" role="alert">
@@ -49,18 +50,8 @@
             </div>
         @endunless
 
-        {{-- Ringkasan --}}
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-            @foreach ([
-                ['Saldo tunai', $balance, $lastLabel],
-                ['Ditarik bulan ini', $withdrawn['total'], $withdrawn['count'] . ' kali penarikan'],
-                ['Dipakai bulan ini', $spent['total'], $spent['count'] . ' pengeluaran tunai'],
-            ] as [$label, $value, $caption])
-                <div class="col">
-                    <x-stat :label="$label" :value="Rupiah::format($value)" :caption="$caption" />
-                </div>
-            @endforeach
-        </div>
+        {{-- Ringkasan: data dihitung di WalletController::cards() --}}
+        <x-stat :cards="$cards" />
 
         <div class="row g-4 align-items-start">
             {{-- Form tarik tunai --}}
@@ -81,7 +72,7 @@
                             required wrapper-class="" />
 
                         <x-form.input name="amount" label="Jumlah (Rp)" inputmode="numeric" autocomplete="off"
-                            :value="old('amount')" required placeholder="500.000" wrapper-class="" x-money
+                            :value="old('amount')" required placeholder="500.000" wrapper-class="" x-money="{}"
                             x-on:input="amount = parseInt($event.target.value.replace(/\D/g, '')) || 0" />
 
                         <x-form.input name="note" label="Catatan" :value="old('note')" maxlength="255"
@@ -89,7 +80,7 @@
 
                         <div>
                             <x-form.input name="admin_fee" label="Biaya admin (opsional)" inputmode="numeric" autocomplete="off"
-                                :value="old('admin_fee')" placeholder="6.500" wrapper-class="" x-money />
+                                :value="old('admin_fee')" placeholder="6.500" wrapper-class="" x-money="{}" />
                             <div class="form-text">Dicatat sebagai transaksi pengeluaran (kategori Biaya admin, metode Online).</div>
                         </div>
 
@@ -109,61 +100,16 @@
 
             {{-- Buku kas tunai --}}
             <div class="col-12 col-xl-8">
-                <x-data-table :paginator="$entries" noun="catatan" label="Buku kas tunai">
-
-                    <x-slot:filters>
-                        <x-form.search name="q" label="Cari keterangan" :value="$filters['q']" maxlength="100"
-                            placeholder="Cari keterangan" />
-
-                        <x-segmented name="flow" label="Arus kas" :options="['' => 'Semua', 'in' => 'Masuk', 'out' => 'Keluar']"
-                            :value="$filters['flow']" />
-                    </x-slot:filters>
-
-                    <x-slot:head>
-                        <th>Tanggal</th>
-                        <th>Keterangan</th>
-                        <th class="text-end">Masuk</th>
-                        <th class="text-end">Keluar</th>
-                        <th class="text-end">Saldo</th>
-                        <th><span class="visually-hidden">Aksi</span></th>
-                    </x-slot:head>
-
-                    @foreach ($entries as $e)
-                        <tr>
-                            <td class="text-nowrap">{{ $e['short_date'] }}</td>
-                            <td>
-                                <div class="fw-medium">{{ $e['title'] }}</div>
-                                <x-tag :tone="$e['tone']">{{ $e['tag'] }}</x-tag>
-                            </td>
-                            <td class="text-end tabular-nums text-success-emphasis">{{ $e['in'] ? '+' . Rupiah::format($e['in']) : '' }}</td>
-                            <td class="text-end tabular-nums text-danger">{{ $e['out'] ? '-' . Rupiah::format($e['out']) : '' }}</td>
-                            <td @class(['text-end', 'tabular-nums', 'fw-medium', 'text-danger' => $e['balance'] < 0])>{{ Rupiah::format($e['balance']) }}</td>
-                            <td class="text-end text-nowrap">
-                                <a href="{{ route('transactions.edit', $e['id']) }}" class="btn btn-icon"
-                                    aria-label="Ubah {{ $e['title'] }}"><i data-feather="edit"></i></a>
-
-                                <form method="POST" action="{{ route('transactions.destroy', $e['id']) }}" class="d-inline"
-                                    x-data x-confirm="@js(['title' => 'Hapus transaksi?', 'message' => "Transaksi {$e['title']} akan dihapus. Datanya tetap tersimpan di database."])">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-icon text-danger"
-                                        aria-label="Hapus {{ $e['title'] }}"><i data-feather="trash-2"></i></button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-
-                    <x-slot:empty>
-                        {{ $hasFilter ? 'Tidak ada catatan yang cocok dengan filter.' : 'Belum ada catatan tunai. Mulai dengan menarik tunai.' }}
-                        @if ($hasFilter)
-                            <a href="{{ route('wallet.index') }}" class="link-primary">Reset filter</a>
-                        @endif
-                    </x-slot:empty>
-                </x-data-table>
+                @include('transactions.coins.ledger', [
+                    'label' => 'Buku kas tunai',
+                    'resetRoute' => 'wallet.index',
+                    'emptyText' => 'Belum ada catatan tunai. Mulai dengan menarik tunai.',
+                ])
 
                 <p class="text-body-secondary mt-3 mb-0">
                     Biaya admin tidak tampil di sini karena dibayar dari rekening. Lihat di
                     <a href="{{ route('transactions.index') }}" class="link-primary">Daftar transaksi</a>.
+                    Uang yang disetor ke recehan tampil sebagai uang keluar bertanda Pemindahan.
                 </p>
             </div>
         </div>

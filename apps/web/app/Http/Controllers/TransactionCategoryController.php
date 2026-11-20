@@ -25,7 +25,7 @@ class TransactionCategoryController extends Controller
             $query,
             $request,
             ['name', 'type', 'sort_order', 'transactions_count', 'is_active'], // daftar putih kolom urut
-            fn($q) => $q->ordered(), // urutan bawaan: per jenis, lalu nomor urut
+            fn ($q) => $q->ordered(), // urutan bawaan: per jenis, lalu nomor urut
         );
 
         // Halaman di luar jangkauan (mis. setelah menghapus baris terakhir): pindah ke halaman terakhir
@@ -55,6 +55,18 @@ class TransactionCategoryController extends Controller
 
     public function update(UpdateTransactionCategoryRequest $request, TransactionCategory $transactionCategory): RedirectResponse
     {
+        // Kategori sistem tidak boleh diganti namanya: fitur Dompet mengenalinya dari nama.
+        // Mengubah nama kategori lain menjadi nama sistem ditolak oleh validasi nama unik (berdasarkan slug).
+        if (
+            WalletBalance::isSystemCategory($transactionCategory)
+            && Str::lower(trim($request->validated('name'))) !== Str::lower(trim($transactionCategory->name))
+        ) {
+            return back()->withErrors(
+                ['category' => 'Nama kategori ini dipakai oleh fitur Dompet dan tidak boleh diganti.'],
+                'update',
+            );
+        }
+
         $transactionCategory->update([
             'name' => $request->validated('name'),
             'sort_order' => $request->validated('sort_order') ?? $transactionCategory->sort_order,
@@ -72,12 +84,16 @@ class TransactionCategoryController extends Controller
      */
     public function destroy(TransactionCategory $transactionCategory): RedirectResponse
     {
-        if (in_array(mb_strtolower(trim($transactionCategory->name)), [WalletBalance::WITHDRAWAL_NAME, WalletBalance::ADMIN_FEE_NAME], true)) {
-            return back()->withErrors(['category' => 'Kategori ini dipakai oleh fitur Dompet dan tidak bisa dihapus. Nonaktifkan saja bila tidak diperlukan.'], 'update');
+        // Kategori ini dipakai fitur Dompet; menghapusnya merusak saldo tunai
+        if (WalletBalance::isSystemCategory($transactionCategory)) {
+            return back()->withErrors(
+                ['category' => 'Kategori ini dipakai oleh fitur Dompet dan tidak bisa dihapus. Nonaktifkan saja bila tidak diperlukan.'],
+                'update',
+            );
         }
 
         $transactionCategory
-            ->forceFill(['slug' => Str::limit($transactionCategory->slug, 38, '') . '-x' . $transactionCategory->getKey()])
+            ->forceFill(['slug' => Str::limit($transactionCategory->slug, 38, '').'-x'.$transactionCategory->getKey()])
             ->save();
 
         $transactionCategory->delete();

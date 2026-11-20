@@ -6,6 +6,7 @@ use App\Http\Controllers\TransactionCategoryController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\CashExpenseController;
 use App\Http\Controllers\WalletController;
+use App\Http\Controllers\CoinController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -77,7 +78,7 @@ Route::middleware(['auth', 'verified'])
     });
 
 
-    /*
+/*
 |--------------------------------------------------------------------------
 | Dompet (uang tunai)
 |--------------------------------------------------------------------------
@@ -90,6 +91,15 @@ Route::middleware(['auth', 'verified'])
 
         Route::get('cash-expenses/create', [CashExpenseController::class, 'create'])->name('cash-expenses.create');
         Route::post('cash-expenses', [CashExpenseController::class, 'store'])->name('cash-expenses.store');
+
+        /*
+| Coin (uang tunai)
+*/
+        Route::delete('transfers/{wallet_transfer}', [WalletController::class, 'destroyTransfer'])->name('transfers.destroy');
+
+        Route::get('coins', [CoinController::class, 'index'])->name('coins.index');
+        Route::post('coins/deposits', [CoinController::class, 'deposit'])->name('coins.deposits.store');
+        Route::post('coins/spendings', [CoinController::class, 'spend'])->name('coins.spendings.store');
     });
 
 

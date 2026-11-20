@@ -6,14 +6,14 @@ use App\Enums\TransactionMethod;
 use App\Enums\TransactionType;
 use App\Http\Requests\StoreWithdrawalRequest;
 use App\Models\Transaction;
-use App\Support\DataTable;
+use App\Models\WalletTransfer;
+use App\Support\LedgerTable;
+use App\Support\StatCard;
 use App\Support\WalletBalance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class WalletController extends Controller
@@ -21,55 +21,21 @@ class WalletController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $ledger = WalletBalance::ledger($request->user());
-        $balance = (int) ($ledger->last()['balance'] ?? 0);
-
-        $filters = [
-            'q' => $request->string('q')->trim()->limit(100, '')->toString(),
-            'flow' => in_array($request->query('flow'), ['in', 'out'], true) ? $request->query('flow') : '',
-        ];
-
-        // Terbaru di atas. Saldo tiap baris sudah dihitung menurut urutan tanggal, jadi tetap benar saat difilter.
-        $rows = $ledger->reverse()->values()
-            ->when($filters['q'] !== '', function ($rows) use ($filters) {
-                $needle = Str::lower($filters['q']);
-
-                return $rows->filter(fn (array $e) => Str::contains(Str::lower($e['title'].' '.$e['category']), $needle));
-            })
-            ->when($filters['flow'] === 'in', fn ($rows) => $rows->where('in', '>', 0))
-            ->when($filters['flow'] === 'out', fn ($rows) => $rows->where('out', '>', 0))
-            ->values();
-
-        $perPage = DataTable::pageLength($request);
-        $page = Paginator::resolveCurrentPage();
-
-        $entries = (new LengthAwarePaginator(
-            $rows->forPage($page, $perPage)->values(),
-            $rows->count(),
-            $perPage,
-            $page,
-            ['path' => Paginator::resolveCurrentPath()],
-        ))->withQueryString();
+        [$entries, $filters] = LedgerTable::make($ledger, $request);
 
         // Halaman di luar jangkauan: pindah ke halaman terakhir
-        if ($entries->isEmpty() && $page > 1) {
+        if ($entries->isEmpty() && $entries->currentPage() > 1) {
             return redirect()->route('wallet.index', [...$request->query(), 'page' => $entries->lastPage()]);
         }
 
-        // Ringkasan bulan berjalan, dihitung dari buku kas yang sama supaya selalu sinkron
-        $start = now()->startOfMonth()->toDateString();
-        $end = now()->endOfMonth()->toDateString();
-        $inMonth = $ledger->filter(fn (array $e) => $e['date'] >= $start && $e['date'] <= $end);
-        $withdrawals = $inMonth->where('kind', 'withdrawal');
-        $expenses = $inMonth->where('kind', 'transaction')->where('out', '>', 0);
+        $balance = (int) ($ledger->last()['balance'] ?? 0);
 
-        return view('wallet.index', [
+        return view('transactions.wallet.index', [
             'entries' => $entries,
             'filters' => $filters,
             'balance' => $balance,
             'hasCash' => $ledger->contains(fn (array $e) => $e['in'] > 0),
-            'lastDate' => $ledger->last()['date'] ?? null,
-            'withdrawn' => ['total' => (int) $withdrawals->sum('in'), 'count' => $withdrawals->count()],
-            'spent' => ['total' => (int) $expenses->sum('out'), 'count' => $expenses->count()],
+            'cards' => $this->cards($ledger, $balance),
         ]);
     }
 
@@ -114,5 +80,55 @@ class WalletController extends Controller
             ->with('status', 'withdrawal-created')
             ->with('code', $withdrawal->code)
             ->with('fee_code', $feeTransaction?->code);
+    }
+
+    /** Hapus setoran (pemindahan uang). Ditolak bila uangnya sudah terpakai, yaitu saldo salah satu dompet akan minus. */
+    public function destroyTransfer(Request $request, WalletTransfer $walletTransfer): RedirectResponse
+    {
+        $shortfall = WalletBalance::shortfallAll(
+            $walletTransfer->creator ?? $request->user(),
+            excludeTransferId: $walletTransfer->getKey(),
+        );
+
+        if ($shortfall) {
+            return back()->withErrors([
+                'transfer' => 'Setoran tidak bisa dihapus karena uangnya sudah terpakai. '.WalletBalance::message($shortfall),
+            ]);
+        }
+
+        $walletTransfer->delete();
+
+        return back()->with('status', 'transfer-deleted');
+    }
+
+    /**
+     * Kartu ringkasan tunai. Saldo dibanding awal bulan; penarikan dan pemakaian dibanding bulan lalu.
+     * Setoran ke recehan bukan pengeluaran, jadi tidak masuk "Dipakai".
+     *
+     * @param  Collection<int, array<string, mixed>>  $ledger
+     * @return array<int, StatCard>
+     */
+    private function cards(Collection $ledger, int $balance): array
+    {
+        $months = StatCard::months();
+        $thisMonth = WalletBalance::between($ledger, $months['this']);
+        $lastMonth = WalletBalance::between($ledger, $months['last']);
+        $opening = WalletBalance::balanceBefore($ledger, $months['this'][0]);
+
+        $withdrawn = $thisMonth->where('kind', 'withdrawal');
+        $spent = $thisMonth->where('kind', 'transaction')->where('out', '>', 0);
+
+        return [
+            // Bar saldo: bagian saldo yang sudah ada sejak awal bulan
+            StatCard::make('dollar-sign', 'primary', 'Saldo tunai', 'saldo saat ini', $balance)
+                ->compare($opening, upIsGood: true, fill: $opening > 0 ? min(100, (int) round($opening / max($balance, 1) * 100)) : null),
+
+            // Penarikan lebih banyak atau sedikit tidak bisa dinilai baik atau buruk: netral
+            StatCard::make('arrow-up', 'success', 'Ditarik bulan ini', $withdrawn->count().' kali penarikan', (int) $withdrawn->sum('in'))
+                ->compare((int) $lastMonth->where('kind', 'withdrawal')->sum('in'), upIsGood: null),
+
+            StatCard::make('arrow-down', 'danger', 'Dipakai bulan ini', $spent->count().' pengeluaran tunai', (int) $spent->sum('out'))
+                ->compare((int) $lastMonth->where('kind', 'transaction')->sum('out'), upIsGood: false),
+        ];
     }
 }

@@ -5,7 +5,6 @@
 <x-app-layout>
     @php
         $hasFilter = filled(array_filter($filters));
-        $monthLabel = now()->locale('id')->translatedFormat('F Y');
         $typeOptions = ['' => 'Semua'] + collect(TransactionType::cases())
             ->mapWithKeys(fn (TransactionType $t) => [$t->value => $t->label()])->all();
         $notice = [
@@ -34,17 +33,7 @@
         @endif
 
         {{-- Ringkasan bulan berjalan --}}
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-            @foreach ([
-                ['Pemasukan', $summary['income'], $monthLabel],
-                ['Pengeluaran', $summary['expense'], $monthLabel],
-                ['Selisih', $summary['balance'], 'Pemasukan dikurangi pengeluaran'],
-            ] as [$label, $value, $caption])
-                <div class="col">
-                    <x-stat :label="$label" :value="Rupiah::format($value)" :caption="$caption" />
-                </div>
-            @endforeach
-        </div>
+        <x-stat :cards="$cards" />
 
         {{-- Daftar transaksi --}}
         <x-data-table :paginator="$transactions" noun="transaksi" label="Daftar transaksi" x-data="selectAll">

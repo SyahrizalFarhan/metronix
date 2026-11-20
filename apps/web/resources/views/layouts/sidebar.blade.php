@@ -106,6 +106,7 @@
                     <li><a href="{{ route('wallet.cash-expenses.create') }}" class="sidebar-sublink"
                             @if (request()->routeIs('wallet.cash-expenses.*')) aria-current="page" @endif>Catat pengeluaran tunai</a>
                     </li>
+                                        <li><a href="{{ route('wallet.coins.index') }}" class="sidebar-sublink" @if (request()->routeIs('wallet.coins.*')) aria-current="page" @endif>Tabungan recehan</a></li>
                 </ul>
             </li>
         </ul>

@@ -9,11 +9,12 @@ use App\Models\Transaction;
 use App\Models\TransactionCategory;
 use App\Models\User;
 use App\Support\DataTable;
+use App\Support\StatCard;
+use App\Support\WalletBalance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use App\Support\WalletBalance;
 
 class TransactionController extends Controller
 {
@@ -30,7 +31,7 @@ class TransactionController extends Controller
             $query,
             $request,
             ['transaction_date', 'description', 'method', 'amount'], // daftar putih kolom urut
-            fn($q) => $q->latest('transaction_date')->latest('id'), // urutan bawaan
+            fn ($q) => $q->latest('transaction_date')->latest('id'), // urutan bawaan
         );
 
         // Halaman di luar jangkauan (mis. setelah menghapus baris terakhir): pindah ke halaman terakhir
@@ -42,7 +43,7 @@ class TransactionController extends Controller
             'transactions' => $transactions,
             'filters' => $filters,
             'categories' => TransactionCategory::query()->active()->ordered()->get(['id', 'name', 'slug', 'type']),
-            'summary' => $this->monthlySummary($user),
+            'cards' => $this->summaryCards($user),
             'uncategorizedCount' => Transaction::createdBy($user)->whereNull('category_id')->count(),
         ]);
     }
@@ -63,7 +64,6 @@ class TransactionController extends Controller
 
     public function edit(Transaction $transaction): View
     {
-
         return view('transactions.edit', [
             'transaction' => $transaction,
             'categories' => $this->formCategories(),
@@ -73,7 +73,6 @@ class TransactionController extends Controller
     /** Aturan validasi sama dengan store, jadi memakai request yang sama. */
     public function update(StoreTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
-
         $transaction->update($request->validated());
 
         return redirect()->route('transactions.index')
@@ -84,16 +83,17 @@ class TransactionController extends Controller
     /** Soft delete: baris tetap ada di database, lengkap dengan deleted_at dan deleted_by. */
     public function destroy(Request $request, Transaction $transaction): RedirectResponse
     {
-        // Menghapus uang masuk tunai (tarik tunai atau pemasukan Langsung) bisa membuat saldo minus
+        // Menghapus uang masuk (tarik tunai, pemasukan Langsung atau Recehan) bisa membuat saldo minus
         if (WalletBalance::isInflow($transaction)) {
-            $shortfall = WalletBalance::shortfall(
+            $shortfall = WalletBalance::shortfallAll(
                 $transaction->creator ?? $request->user(),
-                excludeTransactionId: $transaction->getKey(),
+                [],
+                $transaction->getKey(),
             );
 
             if ($shortfall) {
                 return back()->withErrors([
-                    'transaction' => 'Transaksi tidak bisa dihapus karena uangnya sudah terpakai. ' . WalletBalance::message($shortfall),
+                    'transaction' => 'Transaksi tidak bisa dihapus karena uangnya sudah terpakai. '.WalletBalance::message($shortfall),
                 ]);
             }
         }
@@ -135,7 +135,7 @@ class TransactionController extends Controller
             }
 
             fclose($out);
-        }, 'transaksi-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'transaksi-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Kategori aktif untuk form catat dan ubah. */
@@ -160,26 +160,55 @@ class TransactionController extends Controller
         ];
     }
 
-    /** Total pemasukan dan pengeluaran bulan berjalan (tidak terpengaruh filter). */
-    private function monthlySummary(User $user): array
+    /**
+     * Kartu ringkasan bulan berjalan dibanding bulan lalu (tidak terpengaruh filter).
+     *
+     * @return array<int, StatCard>
+     */
+    private function summaryCards(User $user): array
+    {
+        $months = StatCard::months();
+        $label = now()->locale('id')->translatedFormat('F Y');
+
+        [$income, $expense] = $this->monthTotals($user, $months['this']);
+        [$incomeBefore, $expenseBefore] = $this->monthTotals($user, $months['last']);
+
+        return [
+            StatCard::make('arrow-up', 'success', 'Pemasukan', $label, $income)
+                ->compare($incomeBefore, upIsGood: true),
+            StatCard::make('arrow-down', 'danger', 'Pengeluaran', $label, $expense)
+                ->compare($expenseBefore, upIsGood: false),
+            StatCard::make('dollar-sign', 'primary', 'Selisih', 'Pemasukan dikurangi pengeluaran', $income - $expense)
+                ->compare($incomeBefore - $expenseBefore, upIsGood: true),
+        ];
+    }
+
+    /**
+     * Total pemasukan dan pengeluaran pada satu rentang tanggal.
+     * Transaksi berkategori Tarik tunai tidak dihitung: itu pemindahan uang, bukan pengeluaran.
+     *
+     * @param  array{0: string, 1: string}  $range
+     * @return array{0: int, 1: int}  [pemasukan, pengeluaran]
+     */
+    private function monthTotals(User $user, array $range): array
     {
         $totals = Transaction::query()
             ->createdBy($user)
-            ->whereDoesntHave('category', fn($query) => $query->whereRaw('LOWER(TRIM(name)) = ?', [WalletBalance::WITHDRAWAL_NAME]))
-            ->whereBetween('transaction_date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+            ->whereDoesntHave('category', fn ($query) => $query->whereRaw('LOWER(TRIM(name)) = ?', [WalletBalance::WITHDRAWAL_NAME]))
+            ->whereBetween('transaction_date', $range)
             ->selectRaw('type, SUM(amount) AS total')
             ->groupBy('type')
             ->pluck('total', 'type');
 
-        $income = (int) ($totals[TransactionType::Income->value] ?? 0);
-        $expense = (int) ($totals[TransactionType::Expense->value] ?? 0);
-
-        return ['income' => $income, 'expense' => $expense, 'balance' => $income - $expense];
+        return [
+            (int) ($totals[TransactionType::Income->value] ?? 0),
+            (int) ($totals[TransactionType::Expense->value] ?? 0),
+        ];
     }
 
     /** Cegah injeksi rumus di Excel: teks yang diawali = + - @ diberi tanda kutip di depannya. */
     private function csvSafe(string $value): string
     {
-        return preg_match('/^[=+\-@\t\r]/', $value) ? "'" . $value : $value;
+        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 }

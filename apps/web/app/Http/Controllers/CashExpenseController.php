@@ -19,15 +19,15 @@ class CashExpenseController extends Controller
     {
         $ledger = WalletBalance::ledger($request->user());
 
-        return view('wallet.cash-expenses', [
+        return view('transactions.wallet.cash-expenses', [
             'categories' => TransactionCategory::query()
                 ->active()
                 ->where('type', TransactionType::Expense->value)
-                ->whereRaw('LOWER(TRIM(name)) != ?', [WalletBalance::WITHDRAWAL_NAME])
+                ->whereRaw('LOWER(TRIM(name)) <> ?', [WalletBalance::WITHDRAWAL_NAME]) // tarik tunai bukan pengeluaran tunai
                 ->ordered()
                 ->get(['id', 'name']),
             'balance' => (int) ($ledger->last()['balance'] ?? 0),
-            'hasCash' => $ledger->contains(fn(array $e) => $e['in'] > 0),
+            'hasCash' => $ledger->contains(fn (array $e) => $e['in'] > 0),
         ]);
     }
 
